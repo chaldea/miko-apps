@@ -22,6 +22,9 @@ internal sealed class AppHarness : IDisposable
     private RenderSurface _surface;
 
     public AppHarness(string? output, bool ios = false, Action<MikoAppBuilder>? configure = null)
+        : this(output, ios ? HostPlatform.Ios : null, configure) { }
+
+    public AppHarness(string? output, HostPlatform? platform, Action<MikoAppBuilder>? configure = null)
     {
         Output = Path.GetFullPath(output ?? "artifacts/anime/verification");
         Directory.CreateDirectory(Output);
@@ -29,11 +32,8 @@ internal sealed class AppHarness : IDisposable
         {
             builder.UseSystemVideo();
             configure?.Invoke(builder);
-            if (ios)
-            {
-                builder.Services.AddSingleton<IPlatformInfo>(new PlatformInfo(HostPlatform.Ios));
-            }
         });
+        if (platform.HasValue) _context.Services.GetRequiredService<PlatformInfo>().Platform = platform.Value;
         _surface = _context.Engine.Graphics.CreateSurface(390, 844);
         _context.RegisterFonts();
         _context.Controller.Initialize(_surface.Context, _surface.Width, _surface.Height);

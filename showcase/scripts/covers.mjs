@@ -48,6 +48,7 @@ if (args.includes("--capture")) {
         localPath(repoRoot, app.capture.project),
         "--",
         output,
+        "--android",
       ],
       { cwd: repoRoot, stdio: "inherit", shell: false },
     );

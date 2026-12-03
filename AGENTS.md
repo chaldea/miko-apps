@@ -68,3 +68,7 @@ dotnet run                                  # single-platform template
 dotnet run --project <AppName>.Desktop      # multiplatform template
 dotnet run --project <AppName>.Simulator    # multiplatform: device preview
 ```
+
+## Git commits
+
+Every commit must include an English subject and a separate English body explaining what changed and why.
