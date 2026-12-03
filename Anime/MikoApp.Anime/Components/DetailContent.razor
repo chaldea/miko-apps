@@ -120,7 +120,7 @@
     private async Task Resolve()
     {
         if (_player is null || _detail is null) return;
-        _recorded = true; _player.Pause(); _player.Source = default; _player.Danmaku = []; StateHasChanged();
+        _recorded = true; _player.Source = default; _player.Danmaku = []; StateHasChanged();
         if (CurrentEpisode is not { } episode) { Error = "当前没有可播放的分集。"; return; }
         if (_detail.Title.Preview) { SetSource(SampleMedia.Path); return; }
         if (!Store.Profile.SignedIn && episode.GuestAllowed && Store.GuestEnabled)
@@ -133,7 +133,14 @@
         catch (Exception ex) when (ex is not OperationCanceledException) { Error = "弹幕加载失败，视频可继续播放。"; }
     }
     private void SetSource(string source)
-    { if (_player is not null) { _player.Source = source; _player.AutoPlay = true; _player.Seek(TimeSpan.Zero); _player.Play(); _recorded = false; StateHasChanged(); } }
+    {
+        if (_player is null) return;
+        _recorded = false;
+        _player.Source = source;
+        StateHasChanged();
+        // Demo episodes share one file. Reload it even when the source is unchanged.
+        _player.Retry();
+    }
     private void PlaybackChanged()
     {
         if (!_recorded && _player?.Controller.State == Miko.Platform.Video.VideoSessionState.Playing)

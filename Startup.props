@@ -21,4 +21,28 @@
     <ProjectReference Include="..\..\miko\src\Miko.McpServer\Miko.McpServer.csproj" />
     <ProjectReference Include="..\..\miko\src\Miko.DevTools\Miko.DevTools.csproj" />
   </ItemGroup>
+  <ItemGroup Condition="$(StartupType) == 'HarmonyOS'">
+    <ProjectReference Include="..\..\miko\src\Miko.HarmonyOS\Miko.HarmonyOS.csproj" />
+    <PackageReference Include="Chaldea.SkiaSharp.NativeAssets.HarmonyOS" Version="11.0.1" />
+    <PackageReference Include="Chaldea.HarfBuzzSharp.NativeAssets.HarmonyOS" Version="11.0.1" />
+  </ItemGroup>
+
+  <!-- Framework 11.0.1 packages a Stage template. Overlay app resources on a private copy of it. -->
+  <Target Name="PrepareMikoHarmonyOSResources" Condition="'$(StartupType)' == 'HarmonyOS'" BeforeTargets="_PackageOpenHarmonyHap">
+    <PropertyGroup>
+      <_MikoStageTemplate>$(IntermediateOutputPath)stage-template/</_MikoStageTemplate>
+    </PropertyGroup>
+    <ItemGroup>
+      <_FrameworkStageFile Include="$(_OpenHarmonyStageTemplate)/**/*" />
+      <_AppStageFile Include="Resources/**/*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_FrameworkStageFile)"
+          DestinationFiles="@(_FrameworkStageFile->'$(_MikoStageTemplate)%(RecursiveDir)%(Filename)%(Extension)')" />
+    <Copy SourceFiles="@(_AppStageFile)"
+          DestinationFiles="@(_AppStageFile->'$(_MikoStageTemplate)%(RecursiveDir)%(Filename)%(Extension)')" />
+    <PropertyGroup>
+      <_OpenHarmonyStageTemplate>$(_MikoStageTemplate)</_OpenHarmonyStageTemplate>
+    </PropertyGroup>
+  </Target>
+
 </Project>

@@ -1,0 +1,7 @@
+{
+  "string": [
+    { "name": "module_desc", "value": "FBox on HarmonyOS" },
+    { "name": "EntryAbility_desc", "value": "FBox" },
+    { "name": "EntryAbility_label", "value": "FBox" }
+  ]
+}
