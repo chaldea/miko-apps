@@ -1,3 +1,4 @@
+using Miko.Platform;
 using MikoApp.FBox.Verification;
 using MikoApp.FBox.Services;
 
@@ -7,7 +8,8 @@ if (args.Contains("--navigation")) { NavigationVerification.Run(args.Contains("-
 var output = Path.GetFullPath(args.FirstOrDefault(a => !a.StartsWith("--")) ?? "FBox/artifacts/verification");
 Environment.SetEnvironmentVariable("FBOX_DEMO", "1");
 Environment.SetEnvironmentVariable("FBOX_DATA_DIR", Path.Combine(output, "state-" + Guid.NewGuid().ToString("N")));
-using var app = new AppHarness(output, ios: args.Contains("--ios"));
+using var app = new AppHarness(output, args.Contains("--android") ? HostPlatform.Android :
+    args.Contains("--ios") ? HostPlatform.Ios : null);
 app.Pump();
 app.ClickClass("enter-demo");
 app.Capture("01-devices");

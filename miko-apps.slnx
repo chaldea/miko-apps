@@ -2,6 +2,7 @@
   <Folder Name="/Anime/">
     <Project Path="Anime/MikoApp.Anime.Android/MikoApp.Anime.Android.csproj" />
     <Project Path="Anime/MikoApp.Anime.Desktop/MikoApp.Anime.Desktop.csproj" />
+    <Project Path="Anime/MikoApp.Anime.HarmonyOS/MikoApp.Anime.HarmonyOS.csproj" />
     <Project Path="Anime/MikoApp.Anime.iOS/MikoApp.Anime.iOS.csproj" />
     <Project Path="Anime/MikoApp.Anime.Simulator/MikoApp.Anime.Simulator.csproj" />
     <Project Path="Anime/MikoApp.Anime/MikoApp.Anime.csproj" />
@@ -10,6 +11,7 @@
   <Folder Name="/FBox/">
     <Project Path="FBox/MikoApp.FBox.Android/MikoApp.FBox.Android.csproj" />
     <Project Path="FBox/MikoApp.FBox.Desktop/MikoApp.FBox.Desktop.csproj" />
+    <Project Path="FBox/MikoApp.FBox.HarmonyOS/MikoApp.FBox.HarmonyOS.csproj" />
     <Project Path="FBox/MikoApp.FBox.iOS/MikoApp.FBox.iOS.csproj" />
     <Project Path="FBox/MikoApp.FBox.Simulator/MikoApp.FBox.Simulator.csproj" />
     <Project Path="FBox/MikoApp.FBox.Verification/MikoApp.FBox.Verification.csproj" />

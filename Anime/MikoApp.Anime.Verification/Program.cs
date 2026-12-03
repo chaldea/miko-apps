@@ -1,3 +1,4 @@
+using Miko.Platform;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json.Nodes;
@@ -98,7 +99,8 @@ Console.WriteLine("Protocol verification passed (signature, TXT, ECB, plaintext,
 var output = Path.GetFullPath(args.FirstOrDefault(a => !a.StartsWith("--")) ?? "Anime/artifacts/verification");
 Environment.SetEnvironmentVariable("ANIME_OFFLINE", "1");
 Environment.SetEnvironmentVariable("ANIME_DATA_DIR", Path.Combine(output, "state"));
-using var harness = new AppHarness(output, ios: args.Contains("--ios"));
+using var harness = new AppHarness(output, args.Contains("--android") ? HostPlatform.Android :
+    args.Contains("--ios") ? HostPlatform.Ios : null);
 harness.Capture("01-splash");
 harness.Navigate("/home"); harness.Capture("02-home");
 harness.ClickText("ion-segment-button", "日漫"); harness.Capture("03-category");

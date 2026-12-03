@@ -8,7 +8,7 @@
       "category": "影音娱乐",
       "description": "从发现新番到沉浸追番。探索番剧目录、每周排期与原生视频播放，把喜爱的故事随身带走。",
       "tags": ["番剧", "视频播放", "Miko.Ionic"],
-      "platforms": ["Desktop", "Android", "iOS"],
+      "platforms": ["Desktop", "Android", "iOS", "HarmonyOS"],
       "sourcePath": "Anime",
       "cover": {
         "background": "#eee9fa",
@@ -31,7 +31,7 @@
       "category": "物联网",
       "description": "让设备状态一目了然。连接 IoT 网关，查看实时监控、报警与历史曲线，轻松管理每一台设备。",
       "tags": ["IoT", "实时监控", "Miko.Ionic"],
-      "platforms": ["Desktop", "Android", "iOS"],
+      "platforms": ["Desktop", "Android", "iOS", "HarmonyOS"],
       "sourcePath": "FBox",
       "cover": {
         "background": "#e6eff4",
