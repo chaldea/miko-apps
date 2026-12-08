@@ -1,0 +1,23 @@
+@namespace MikoApp.Novel
+@inherits LoadPage
+<div class="sheet discovery-section"><div class="section-head"><h2>@Title</h2>
+    @if (Group != null) { <span class="accent" @onclick="@(() => Nav.NavigateTo($"/ranking/{Group.Name}"))">更多</span> }
+    else { <span class="accent">今日推荐</span> }
+</div><Status Busy="@Busy" Error="@Error" Retry="Refresh" /><IonGrid><IonRow>
+    @foreach (var book in (Books ?? _books).Take(9))
+    {
+        <IonCol @key="book.Id" Size="4" Class="tile"><div class="cover-link" @onclick="@(() => Nav.NavigateTo($"/book/{book.Id}"))">
+            <div class="jacket"><img class="cover" src="@book.Cover" />@if (book.Score.Length > 0) { <span class="rating-ribbon">@book.Score</span> }</div><div class="caption">@book.Title</div>
+        </div></IonCol>
+    }
+</IonRow></IonGrid></div>
+@code {
+    [Parameter] public string Title { get; set; } = "";
+    [Parameter] public Book[]? Books { get; set; }
+    [Parameter] public string? Path { get; set; }
+    [Parameter] public string? RankName { get; set; }
+    private RankingGroup? Group => RankingGroup.All.FirstOrDefault(g => g.Name == RankName);
+    private Book[] _books = [];
+    protected override Task OnInitializedAsync() => Refresh();
+    private Task Refresh() => Path == null ? Task.CompletedTask : Load(ct => Library.Browse(Path,ct), b => _books = b);
+}

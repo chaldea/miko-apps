@@ -1,0 +1,21 @@
+@page "/reviews"
+<IonPage><Header Title="我的书评" Back="true" />
+    <IonSegment Value="@_tab" ValueChanged="@(v => _tab = v)">
+        <IonSegmentButton Value="书评"><IonLabel>@Library.User.Reviews.Count　书评</IonLabel></IonSegmentButton>
+        <IonSegmentButton Value="回复"><IonLabel>0　回复</IonLabel></IonSegmentButton>
+    </IonSegment><IonContent><div class="wrap">
+    @if (_tab == "回复" || Library.User.Reviews.Count == 0) {
+        <div class="menu-row"><IonIcon Icon="@Ionicons.Chatbox" /><div><strong>暂无@_tab</strong><div class="muted">去小说详情页发表你的第一条书评吧</div></div></div>
+    }
+    @foreach (var review in Library.User.Reviews.Where(_ => _tab == "书评"))
+    {
+        <div class="sheet"><div class="book-name" @onclick="@(() => Nav.NavigateTo($"/book/{review.BookId}"))">@review.Title</div>
+            <p>@review.Body</p><div class="muted">@review.When.ToString("yyyy-MM-dd HH:mm") · 本机书评</div>
+            <IonButton Fill="clear" OnClick="@(() => Remove(review))">删除</IonButton>
+        </div>
+    }
+</div></IonContent></IonPage>
+@code {
+    private string _tab = "书评";
+    private void Remove(Review review) { Library.User.Reviews.Remove(review); Library.Save(); }
+}

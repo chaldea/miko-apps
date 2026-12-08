@@ -1,0 +1,28 @@
+@page "/compose"
+<IonPage><Header Title="发布帖子" Back="true" /><IonContent><div class="wrap">
+    <div class="sheet"><div class="add-image" @onclick="@(() => _gallery = !_gallery)">
+        @if (_image != null) { <img class="attachment" src="@_image" /> } else { <IonIcon Icon="@Ionicons.ImagesOutline" /><span>添加图片</span> }
+        </div>
+        @if (_gallery) { <div class="chips">@foreach (var src in Gallery) { <img class="attachment" src="@src" @onclick="@(() => Attach(src))" /> }<span class="chip" @onclick="@(() => Attach(null))">无配图</span></div> }
+        <IonInput Placeholder="添加标题（5–30字）" @bind-Value="_title" /><IonTextarea Rows="8" Class="@BodyClass" Placeholder="分享你的想法（至少10字，空格、换行不计）" @bind-Value="_body" />
+        <div class="chips">@foreach (var format in Formats) { <span class="@(_format.Contains(format) ? "chip chip-active" : "chip")" @onclick="@(() => Format(format))">@format</span> }</div></div>
+    <div class="sheet"><h2>分区</h2><div class="chips">@foreach (var s in Community.Sections) {
+        <span class="@(s == _section ? "chip chip-active" : "chip")" @onclick="@(() => _section = s)">@s</span>
+    }</div></div>
+</div></IonContent><IonFooter><IonButton Class="publish" Expand="block" Disabled="@(!Valid)" OnClick="Publish">发布</IonButton></IonFooter></IonPage>
+@code {
+    private static readonly string[] Gallery = ["res://Assets/circle-reading.jpg","res://Assets/seasons.jpg","res://Assets/banner.jpg"];
+    private static readonly string[] Formats = ["B","I","U","大字"];
+    private readonly HashSet<string> _format = [];
+    private string BodyClass => Community.Format(_format.Contains("B"), _format.Contains("I"), _format.Contains("U"), _format.Contains("大字"));
+    private bool _gallery; private string? _image;
+    private void Format(string format) { if (!_format.Add(format)) _format.Remove(format); }
+    private void Attach(string? src) { _image = src; _gallery = false; }
+    private string _title = "", _body = "", _section = "";
+    private bool Valid => Library.Demo && _title.Trim().Length is >= 5 and <= 30 && _body.Count(c => !char.IsWhiteSpace(c)) >= 10 && _section != "";
+    private void Publish() {
+        if (!Valid) return;
+        var post = new Post(_title.Trim(), _body.Trim(), _section, DateTime.Now) { Image = _image, Bold = _format.Contains("B"), Italic = _format.Contains("I"), Underline = _format.Contains("U"), Large = _format.Contains("大字") };
+        Library.User.Posts.Insert(0,post); Library.Save(); Nav.NavigateTo($"/post/{post.Id}");
+    }
+}

@@ -1,0 +1,11 @@
+@page "/feedback"
+<IonPage><Header Title="问题反馈" Back="true" /><IonContent><div class="wrap">
+    <div class="sheet"><h2>问题反馈</h2><div class="muted">选择最接近的问题分类，并填写标题和内容。反馈将保存在本机。</div></div>
+    <div class="sheet"><h2>反馈分类</h2><div class="chips">@foreach (var tag in new[]{"网站建议","错误回报","会员投诉","功能问题"}) { <span class="@(tag == _tag ? "chip chip-active" : "chip")" @onclick="@(() => _tag = tag)">@tag</span> }</div><h2>类型</h2><div class="chips">@foreach (var type in new[]{"网站功能","页面美工","求书许愿","其他"}) { <span class="@(type == _type ? "chip chip-active" : "chip")" @onclick="@(() => _type = type)">@type</span> }</div></div>
+    <div class="sheet"><IonInput Placeholder="标题（必填）" @bind-Value="_title" /><IonTextarea Placeholder="内容（必填）" @bind-Value="_body" /><IonButton Expand="block" Disabled="@(string.IsNullOrWhiteSpace(_title) || string.IsNullOrWhiteSpace(_body))" OnClick="Save">保存反馈</IonButton>
+    @if (_saved) { <div class="notice">反馈已保存到本机</div> }</div>
+</div></IonContent></IonPage>
+@code {
+    private string _tag = "网站建议", _type = "其他", _title = "", _body = ""; private bool _saved;
+    private void Save() { Library.User.Feedback.Add(new(_title.Trim(),_body.Trim(),_tag + " · " + _type,DateTime.Now)); Library.Save(); _title = _body = ""; _saved = true; }
+}

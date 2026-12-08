@@ -1,0 +1,22 @@
+@page "/search"
+@inherits LoadPage
+<IonPage><div class="search-head"><IonBackButton DefaultHref="/" Text="" /><div class="grow"><IonSearchbar Placeholder="请输入搜索内容" @bind-Value="_query" /></div><IonButton Class="search-submit" Fill="clear" OnClick="Submit">搜索</IonButton></div>
+<IonContent><div class="wrap">
+    @if (!_searched) {
+        <h2>热门搜索</h2><div class="chips">@foreach (var word in Words) { <span class="chip" @onclick="@(() => Pick(word))">@word</span> }</div>
+    }
+    <Status Busy="@Busy" Error="@Error" Retry="Submit" />
+    @if (_searched && !Busy && Error == null && _books.Length == 0) { <div class="notice">没有找到相关作品</div> }
+    @if (_note != null) { <div class="notice">@_note</div> }
+    <BookList Books="@_books" />
+</div></IonContent></IonPage>
+@code {
+    private static readonly string[] Words = ["病娇","败犬","青梅","无职转生","魔弹之王","主角","天使","白井智之","机物语","Hello"];
+    private string _query = ""; private Book[] _books = []; private bool _searched; private string? _note;
+    private Task Pick(string word) { _query = word; return Submit(); }
+    private Task Submit()
+    {
+        _searched = !string.IsNullOrWhiteSpace(_query); _note = null; _books = [];
+        return Load(ct => !_searched ? Task.FromResult(new SearchResult([])) : Library.Search(_query.Trim(), ct), result => { _books = result.Books; _note = result.Note; });
+    }
+}

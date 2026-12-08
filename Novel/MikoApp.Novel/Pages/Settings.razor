@@ -1,0 +1,19 @@
+@page "/settings"
+<IonPage><Header Title="系统设置" Back="true" /><IonContent><div class="wrap">
+    <div class="sheet"><h2>阅读体验</h2><div class="muted">设置阅读器的默认背景和文字颜色</div>
+        @foreach (var dark in new[]{false,true}) { <div class="menu-item" @onclick="@(() => Library.SetNight(dark))"><span class="accent">@(dark == Library.Night ? "◉" : "○")</span>　@(dark ? "深色模式" : "浅色模式")</div> }
+    </div>
+    <div class="sheet"><h2>阅读字号</h2><div class="chips">@foreach (var size in new[]{18,20,22,24}) {
+        <span class="@(size == Library.ReaderSize ? "chip chip-active" : "chip")" @onclick="@(() => Library.SetSize(size))">@size</span>
+    }</div></div>
+    <div class="sheet"><h2>数据来源</h2><IonItem><IonToggle Class="demo-toggle" Checked="@Library.Demo" CheckedChanged="@(v => Library.SetDemo(v))">演示模式</IonToggle></IonItem>
+    <div class="muted">@(Library.Demo ? "使用内置书目、封面和试读内容。" : "从哔哩轻小说官网加载书目和章节。")</div></div>
+    <div class="sheet"><h2>应用</h2><div class="menu-row" @onclick="@(() => _license = !_license)">开源许可　›</div>
+    @if (_license) { <div class="muted">Miko 与本演示代码使用 MIT 许可证。第三方图像与作品内容归原权利人所有。</div> }</div>
+    <div class="sheet"><h2>存储管理</h2><div class="menu-item" @onclick="@(() => _confirm = !_confirm)">清除本机阅读记录　›</div>
+    @if (_confirm) { <div class="muted">清除当前模式的阅读进度与时长？</div><IonButton Fill="clear" OnClick="Clear">确认清除</IonButton><IonButton Fill="clear" OnClick="@(() => _confirm = false)">取消</IonButton> }</div>
+</div></IonContent></IonPage>
+@code {
+    private bool _license, _confirm;
+    private void Clear() { Library.User.History.Clear(); Library.User.Days.Clear(); Library.Save(); _confirm = false; }
+}

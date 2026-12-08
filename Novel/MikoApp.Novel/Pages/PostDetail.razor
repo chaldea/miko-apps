@@ -1,0 +1,16 @@
+@page "/post/{Id}"
+<IonPage><Header Title="@(Entry?.Section ?? "帖子详情")" Back="true" /><IonContent><div class="wrap">
+@if (Entry is { } p) {
+    <div class="sheet"><div class="identity"><img class="mini-avatar" src="res://Assets/avatar.jpg" /><div>@(p.Author ?? Library.User.Name)<div class="muted">@p.When.ToString("yyyy-MM-dd HH:mm")</div></div></div>
+    <h2>@p.Title</h2><p class="@Community.Format(p.Bold,p.Italic,p.Underline,p.Large)">@p.Body</p>@if (p.Image != null) { <img class="post-image" src="@p.Image" /> }</div>
+    <div class="sheet"><h2>全部评论</h2>@foreach (var reply in Replies) { <div class="menu-item">@reply.Body</div><div class="muted">@Library.User.Name　@reply.When.ToString("MM-dd HH:mm")</div> }
+    @if (!Replies.Any()) { <div class="notice">暂无评论</div> }</div>
+} else { <div class="notice">帖子不存在</div> }
+</div></IonContent>@if (Entry != null) { <IonFooter><div class="search-head"><div class="grow"><IonInput Placeholder="写下你的评论…" @bind-Value="_body" /></div><IonButton Disabled="@string.IsNullOrWhiteSpace(_body)" OnClick="Send">发送</IonButton></div></IonFooter> }</IonPage>
+@code {
+    [Parameter] public string Id { get; set; } = "";
+    private string _body = "";
+    private Post? Entry => Community.Feed(Library).FirstOrDefault(p => p.Id == Id);
+    private IEnumerable<PostReply> Replies => Library.User.Replies.Where(r => r.PostId == Id);
+    private void Send() { if (Entry == null || string.IsNullOrWhiteSpace(_body)) return; Library.User.Replies.Add(new(Id,_body.Trim(),DateTime.Now)); Library.Save(); _body = ""; }
+}

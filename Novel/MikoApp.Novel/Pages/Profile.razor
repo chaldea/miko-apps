@@ -1,0 +1,19 @@
+@page "/profile"
+<IonPage><IonContent><div class="profile wrap">
+    <div class="profile-hero"><img class="avatar" src="res://Assets/avatar.jpg" @onclick="@(() => Nav.NavigateTo("/account"))" />
+        <div class="grow" @onclick="@(() => Nav.NavigateTo("/account"))"><h2>@Library.User.Name</h2><span>@(Library.Demo ? "演示读者" : "本机读者")</span></div>
+        <IonButton Fill="clear" Href="/settings"><IonIcon Icon="@Ionicons.SettingsOutline" /></IonButton>
+    </div>
+    <div class="counters"><div @onclick="@(() => Nav.NavigateTo("/shelf"))"><h2>@Library.User.Shelf.Count</h2>收藏</div><div @onclick="@(() => Nav.NavigateTo("/stats"))"><h2>@Library.User.History.Count</h2>已读作品</div><div @onclick="@(() => Nav.NavigateTo("/reviews"))"><h2>@Library.User.Reviews.Count</h2>书评</div></div>
+    <div class="menu-card">@foreach (var item in Menu) {
+        <div class="menu-row" @onclick="@(() => Nav.NavigateTo(item.Path))"><IonIcon Icon="@item.Icon" /><span class="grow">@item.Label</span><span class="muted">›</span></div>
+    }</div>
+</div></IonContent></IonPage>
+@code {
+    private static readonly (string Label,string Icon,string Path)[] Menu = [
+        ("个人中心",Ionicons.PersonOutline,"/account"),("阅读统计",Ionicons.TimeOutline,"/stats"),
+        ("消息中心",Ionicons.MailOutline,"/messages"),("我的书评",Ionicons.ChatboxOutline,"/reviews"),
+        ("我的帖子",Ionicons.AppsOutline,"/activity/posts"),("我的章评",Ionicons.ChatbubblesOutline,"/activity/chapters"),
+        ("我的互动",Ionicons.ReaderOutline,"/activity/interactions"),("问题反馈",Ionicons.HelpCircleOutline,"/feedback"),
+        ("系统设置",Ionicons.SettingsOutline,"/settings")];
+}

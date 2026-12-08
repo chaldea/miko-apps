@@ -17,6 +17,15 @@
     <Project Path="FBox/MikoApp.FBox.Verification/MikoApp.FBox.Verification.csproj" />
     <Project Path="FBox/MikoApp.FBox/MikoApp.FBox.csproj" />
   </Folder>
+  <Folder Name="/Novel/">
+    <Project Path="Novel/MikoApp.Novel/MikoApp.Novel.csproj" />
+    <Project Path="Novel/MikoApp.Novel.Android/MikoApp.Novel.Android.csproj" />
+    <Project Path="Novel/MikoApp.Novel.Desktop/MikoApp.Novel.Desktop.csproj" />
+    <Project Path="Novel/MikoApp.Novel.HarmonyOS/MikoApp.Novel.HarmonyOS.csproj" />
+    <Project Path="Novel/MikoApp.Novel.Simulator/MikoApp.Novel.Simulator.csproj" />
+    <Project Path="Novel/MikoApp.Novel.Verification/MikoApp.Novel.Verification.csproj" />
+    <Project Path="Novel/MikoApp.Novel.iOS/MikoApp.Novel.iOS.csproj" />
+  </Folder>
   <Folder Name="/miko/" />
   <Folder Name="/miko/src/">
     <Project Path="miko/src/Miko.Components/Miko.Components.csproj" />

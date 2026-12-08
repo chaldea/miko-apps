@@ -1,0 +1,36 @@
+@page "/read/{Id}/{Start:int}"
+@inherits LoadPage
+<IonPage>
+    @if (_source != null)
+    {
+        <BookReader Source="@_source" Index="@_index" IndexChanged="Remember" Theme="@(Library.Night ? ReaderTheme.Dark : ReaderTheme.Light)"
+            Background="@(Library.Night ? (Color?)null : Color.FromHex("#f3f2f7"))" FirstParagraphIsHeading="true" FontSize="@Library.ReaderSize" PageMargin="30" LineSpacing="1.65f" Style="@Full" Texts="@ReaderTexts.Chinese" BackRequested="GoBack" />
+    }
+    else { <Header Title="阅读" Back="true" /><IonContent><Status Busy="@Busy" Error="@Error" Retry="Refresh" /></IonContent> }
+</IonPage>
+@code {
+    [Parameter] public string Id { get; set; } = "";
+    [Parameter] public int Start { get; set; }
+    private static readonly Style Full = new() { FlexGrow = 1, Height = Length.Percent(100) };
+    private Book? _book; private IReaderSource? _source; private int _index;
+    protected override Task OnInitializedAsync() => Refresh();
+    private Task Refresh() => Load(ct => Library.Detail(Id, ct), b =>
+    {
+        _book = b; _index = Math.Clamp(Start, 0, b.Chapters.Length - 1); _source = Library.Open(b);
+    });
+    private void GoBack() { if (!Nav.NavigateBack()) Nav.NavigateTo($"/book/{Id}"); }
+    private readonly System.Diagnostics.Stopwatch _clock = new();
+    private void Remember(int index)
+    {
+        _index = index;
+        if (_book == null) return;
+        _clock.Start();
+        Library.Remember(_book, index);
+    }
+    protected override void OnDispose()
+    {
+        _clock.Stop();
+        if (_book != null && _clock.Elapsed > TimeSpan.Zero) Library.RecordTime(_book, DateTime.Now, _clock.Elapsed);
+        base.OnDispose();
+    }
+}

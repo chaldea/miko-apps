@@ -1,0 +1,31 @@
+@page "/"
+@inherits LoadPage
+<IonPage><IonContent><div class="home wrap">
+    <div class="discover-bar"><img class="wordmark" src="res://Assets/wordmark.jpg" /><span class="channel">轻小说</span>
+        <div class="spacer"></div><IonButton Fill="clear" OnClick="@(() => _sectionsOpen = !_sectionsOpen)"><IonIcon Icon="@Ionicons.OptionsOutline" /></IonButton>
+        <IonButton Fill="clear" Href="/search"><IonIcon Icon="@Ionicons.SearchOutline" /></IonButton>
+    </div>
+    @if (_sectionsOpen) { <div class="chips">@foreach (var g in RankingGroup.All) { <span class="chip" @onclick="@(() => Nav.NavigateTo($"/ranking/{g.Name}"))">@g.Name</span> }</div> }
+    <Status Busy="@Busy" Error="@Error" Retry="Refresh" />
+    @if (_heroes.Length > 0) {
+        var hero = _heroes[_slide];
+        <div class="hero-frame"><div class="hero" @onclick="@(() => Nav.NavigateTo($"/book/{hero.Id}"))">
+            <img class="hero-image" src="@Banner(hero)" /><div class="hero-title">@hero.Title</div>
+        </div><span class="hero-next" @onclick="@(() => _slide = (_slide + 1) % _heroes.Length)">›</span></div>
+        <DiscoveryShelf Title="勇者新推" Books="@_picks" />
+        @foreach (var i in new[]{4,2,0,5,6}) {
+            var group = RankingGroup.All[i];
+            <DiscoveryShelf @key="group.Path" Title="@(i == 4 ? "新书抢鲜" : i == 6 ? "人气完本" : group.Name)" RankName="@group.Name" Path="@(i == 4 ? group.AlternatePath : group.Path)" />
+        }
+    }
+</div></IonContent></IonPage>
+@code {
+    private Book[] _heroes = [], _picks = [];
+    private int _slide; private bool _sectionsOpen;
+    private string Banner(Book b) => !Library.Demo ? b.Cover : b.Id == "3177" ? "res://Assets/seasons.jpg" : "res://Assets/banner.jpg";
+    protected override Task OnInitializedAsync() => Refresh();
+    private Task Refresh() => Load(ct => Library.Browse("/", ct), books => {
+        _heroes = Library.Demo ? books.Where(b => b.Id is "3177" or "5611").OrderBy(b => b.Id).ToArray() : books.Take(4).ToArray();
+        _picks = books.Skip(Library.Demo ? 1 : _heroes.Length).ToArray(); _slide = 0;
+    });
+}

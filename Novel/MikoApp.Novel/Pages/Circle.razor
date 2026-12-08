@@ -1,0 +1,24 @@
+@page "/circle"
+<IonPage><IonSegment Scrollable="true" Value="@_section" ValueChanged="@(v => _section = v)">
+@foreach (var s in Sections) { <IonSegmentButton Value="@s"><IonLabel>@s</IonLabel></IonSegmentButton> }
+</IonSegment><IonSearchbar Placeholder="搜索帖子、作者" @bind-Value="_query" />
+<IonContent><div class="wrap">
+@if (!Library.Demo) { <div class="sheet">官网圈子需要登录。</div> }
+@foreach (var p in Feed) {
+    <div class="sheet post-card" @onclick="@(() => Nav.NavigateTo($"/post/{p.Id}"))">
+        <div class="identity"><img class="mini-avatar" src="res://Assets/avatar.jpg" /><div class="grow"><strong>@Author(p)</strong><div class="muted">@p.When.ToString("yyyy-MM-dd HH:mm")</div></div><span class="accent">@p.Section</span></div>
+        <div class="post-title">@p.Title</div><div class="excerpt">@p.Body</div>
+        @if (p.Image != null) { <img class="post-image" src="@p.Image" /> }
+        <div class="post-meta">评论　@Library.User.Replies.Count(r => r.PostId == p.Id)</div>
+    </div>
+}
+@if (Library.Demo && !Feed.Any()) { <div class="notice">暂无匹配的帖子</div> }
+</div></IonContent>
+@if (Library.Demo) { <div class="compose-fab" @onclick="@(() => Nav.NavigateTo("/compose"))"><IonIcon Icon="@Ionicons.Add" /></div> }
+</IonPage>
+@code {
+    private string _section = "最新", _query = "";
+    private static readonly string[] Sections = ["最新", .. Community.Sections];
+    private string Author(Post post) => post.Author ?? Library.User.Name;
+    private IEnumerable<Post> Feed => Community.Feed(Library).Where(p => (_section == "最新" || p.Section == _section) && (p.Title + Author(p)).Contains(_query, StringComparison.OrdinalIgnoreCase));
+}
