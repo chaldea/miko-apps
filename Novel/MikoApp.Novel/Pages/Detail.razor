@@ -1,0 +1,79 @@
+@page "/book/{Id}"
+@inherits LoadPage
+<IonPage><IonHeader><IonToolbar>
+    <Start><IonButtons><IonBackButton DefaultHref="/" Text="" /></IonButtons></Start>
+    <End><IonButtons><IonButton Href="/search"><IconOnly><IonIcon Icon="@Ionicons.SearchOutline" /></IconOnly></IonButton>
+        <IonButton Class="show-catalog" OnClick="@(() => Panel("目录"))"><IconOnly><IonIcon Icon="@Ionicons.MenuOutline" /></IconOnly></IonButton></IonButtons></End>
+</IonToolbar></IonHeader>
+    <IonContent><div class="wrap">
+        <Status Busy="@Busy" Error="@Error" Retry="Refresh" />
+        @if (_book is { } b)
+        {
+            @if (_panel == "") { <div class="book-poster"><img class="poster-art" src="@b.Cover" /><div class="poster-wash"></div><img class="detail-cover" src="@b.Cover" /><div class="poster-caption">
+                <h2>@b.Title</h2>@if (b.Author.Length > 0) { <div class="author-line"><span class="author-name">@b.Author</span><span class="muted">著</span></div> }<div class="muted">@b.Info</div><div class="tag-row">@foreach (var tag in b.Tags.Append(b.Category).Where(t => t.Length > 0)) { <span class="category">@tag</span> }</div>
+            </div></div> }
+            @if (_panel == "评分") {
+                <div class="sheet"><h2>我的评分</h2><div class="chips">@foreach (var score in Enumerable.Range(1,10)) {
+                    <span class="@(MyScore == score ? "chip chip-active" : "chip")" @onclick="@(() => Score(score))">@score</span>
+                }</div></div>
+            } else if (_panel == "书评" || _panel == "章评") {
+            <div class="sheet"><h2>@(_panel == "书评" ? "本机书评" : b.Chapters[_chapter].Title)</h2>
+                @foreach (var review in ReviewList.Where(r => r.BookId == Id && (_panel == "书评" || r.Title == b.Chapters[_chapter].Title))) { <p>@review.Body</p> }
+                <IonTextarea Placeholder="写下读后感" @bind-Value="_review" />
+                <IonButton Disabled="@string.IsNullOrWhiteSpace(_review)" OnClick="SaveReview">保存@_panel</IonButton><IonButton Fill="clear" OnClick="@(() => Panel(_panel))">返回作品</IonButton>
+            </div>
+            } else {
+            @if (_panel == "") { <div class="sheet"><h2>作品简介</h2><p>@b.Summary</p></div> }
+            <div class="sheet"><h2>目录</h2>
+            @for (int i = 0; i < Math.Min(_limit, b.Chapters.Length); i++) { var index = i;
+                <div class="menu-row"><span class="grow" @onclick="@(() => Read(index))">@b.Chapters[index].Title</span><span class="accent" @onclick="@(() => ChapterReview(index))">章评</span></div> }
+                @if (_limit < b.Chapters.Length) { <IonButton Fill="clear" OnClick="@(() => _limit += 40)">显示更多章节</IonButton> }
+            </div>
+            }
+        }
+    </div></IonContent>
+    @if (_book is { } selected)
+    {
+        <IonFooter><div class="detail-actions">
+            <div class="action-tool" @onclick="@(() => Panel("评分"))"><IonIcon Icon="@Ionicons.Star" /><span>@(MyScore > 0 ? MyScore + "分" : "评分")</span></div>
+            <div class="action-tool bookmark" @onclick="@(() => Library.Toggle(selected))"><IonIcon Icon="@Ionicons.BookmarkOutline" /><span>@(Library.User.Shelf.Any(b => b.Id == Id) ? "已收藏" : "收藏")</span></div>
+            <div class="action-tool" @onclick="Recommend"><IonIcon Icon="@Ionicons.ThumbsUpOutline" /><span>@(Library.User.Recommendations.Contains(Id) ? "已推荐" : "推荐")</span></div>
+            <div class="action-tool" @onclick="@(() => Panel("书评"))"><IonIcon Icon="@Ionicons.ChatbubblesOutline" /><span>书评</span></div>
+            <IonButton Fill="clear" Class="read" Color="primary" OnClick="@(() => Read(Resume))">@(Library.User.History.Any(v => v.Book.Id == Id) ? "继续阅读" : "开始阅读")</IonButton>
+        </div></IonFooter>
+    }
+</IonPage>
+@code {
+    [Parameter] public string Id { get; set; } = "";
+    private Book? _book;
+    private int _limit = 40;
+    private string _review = "";
+    private void SaveReview()
+    {
+        if (_book == null || string.IsNullOrWhiteSpace(_review)) return;
+        ReviewList.Insert(0, new(Id, _panel == "章评" ? _book.Chapters[_chapter].Title : _book.Title, _review.Trim(), DateTime.Now));
+        Library.Save(); _review = "";
+    }
+    private string _panel = "";
+    private int _chapter;
+    private int MyScore => Library.User.Scores.GetValueOrDefault(Id);
+    private List<Review> ReviewList => _panel == "章评" ? Library.User.ChapterReviews : Library.User.Reviews;
+    private void Panel(string panel) { _panel = _panel == panel ? "" : panel; _review = ""; }
+    private void ChapterReview(int index) { _chapter = index; _panel = "章评"; _review = ""; }
+    private void Score(int score) { Library.User.Scores[Id] = score; Library.Save(); _panel = ""; }
+    private void Recommend() { if (!Library.User.Recommendations.Add(Id)) Library.User.Recommendations.Remove(Id); Library.Save(); }
+    private int Resume => Library.User.History.FirstOrDefault(v => v.Book.Id == Id)?.Index ?? 0;
+    private string? _loadedId;
+    protected override Task OnParametersSetAsync()
+    {
+        if (_loadedId == Id) return Task.CompletedTask;
+        _loadedId = Id;
+        _panel = ""; _chapter = 0;
+        _book = null;
+        _review = "";
+        _limit = 40;
+        return Refresh();
+    }
+    private Task Refresh() => Load(ct => Library.Detail(Id, ct), b => _book = b);
+    private void Read(int index) => Nav.NavigateTo($"/read/{Id}/{index}");
+}

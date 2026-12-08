@@ -1,0 +1,27 @@
+@inherits Miko.Components.LayoutComponentBase
+@namespace MikoApp.Novel
+<IonApp Class="novel-app">
+    <IonTabs>
+        <Content>@Body</Content>
+        <Bottom>
+            @if (Tabs.Any(t => Active(t.Path)))
+            {
+                <IonTabBar Slot="bottom">
+                    @foreach (var tab in Tabs)
+                    {
+                        <IonTabButton @key="tab.Path" Href="@tab.Path" Selected="@Active(tab.Path)">
+                            <IonIcon Icon="@tab.Icon" /><IonLabel>@tab.Label</IonLabel>
+                        </IonTabButton>
+                    }
+                </IonTabBar>
+            }
+        </Bottom>
+    </IonTabs>
+</IonApp>
+@code {
+    private bool Active(string path) => Nav.CurrentPath == path || (path == "/ranking" && Nav.CurrentPath.StartsWith("/ranking/"));
+    private static readonly (string Path, string Label, string Icon)[] Tabs = [
+        ("/","发现",Ionicons.Sparkles), ("/ranking","排行榜",Ionicons.BarChartOutline),
+        ("/shelf","书架",Ionicons.AlbumsOutline), ("/circle","圈子",Ionicons.PeopleOutline),
+        ("/profile","我的",Ionicons.PersonCircleOutline)];
+}

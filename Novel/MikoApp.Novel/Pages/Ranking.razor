@@ -1,0 +1,47 @@
+@page "/ranking"
+@page "/ranking/{Group}"
+@inherits LoadPage
+<IonPage>
+    <Header Title="@Current.Name" Back="true" />
+    <div class="rank-layout">
+        <div class="rank-rail">
+            @foreach (var group in RankingGroup.All)
+            {
+                <div class="@(Current == group ? "rail-item rail-active" : "rail-item")" @onclick="@(() => Select(group))">@group.Name</div>
+            }
+        </div>
+        <IonContent><div class="rank-results">
+            @if (Current.AlternatePath is { } alt && Library.Available(alt))
+            {
+                <div class="chips">
+                    @foreach (var alternate in new[] {true, false})
+                    {
+                        <div class="@(_alternate == alternate ? "chip chip-active" : "chip")" @onclick="@(() => Period(alternate))">@(Current.Name == "新书榜" ? (alternate ? "最新" : "推荐") : (alternate ? "周" : "月"))</div>
+                    }
+                </div>
+            }
+            <Status Busy="@Busy" Error="@Error" Retry="Refresh" />
+            <BookList Books="@_books" Ranked="true" />
+        </div></IonContent>
+    </div>
+</IonPage>
+@code {
+    [Parameter] public string? Group { get; set; }
+    private RankingGroup Current = RankingGroup.All[0];
+    private Book[] _books = [];
+    private bool _alternate;
+    private string? _loaded;
+    protected override Task OnParametersSetAsync()
+    {
+        if (_loaded == (Group ?? "")) return Task.CompletedTask;
+        _loaded = Group ?? "";
+        return Select(RankingGroup.All.FirstOrDefault(g => g.Name == Group) ?? RankingGroup.All[0]);
+    }
+    private Task Select(RankingGroup group)
+    {
+        Current = group;
+        return Period(group.AlternatePath is { } path && Library.Available(path));
+    }
+    private Task Period(bool alternate) { _alternate = alternate; _books = []; return Refresh(); }
+    private Task Refresh() => Load(ct => Library.Browse(_alternate ? Current.AlternatePath! : Current.Path, ct), b => _books = b);
+}

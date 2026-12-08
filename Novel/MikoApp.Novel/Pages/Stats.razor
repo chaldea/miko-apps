@@ -1,0 +1,29 @@
+@page "/stats"
+<IonPage><Header Title="阅读统计" Back="true" /><IonContent><div class="wrap">
+    <div class="sheet"><h2>阅读日历</h2><div class="muted">点击日期，查看当天阅读时长</div>
+        <div class="section-head"><IonButton Fill="clear" OnClick="@(() => _end = _end.AddDays(-63))">‹</IonButton><span>@_end.AddDays(-62).ToString("M月")　—　@_end.ToString("M月")</span>
+            <IonButton Fill="clear" Disabled="@(_end >= Today)" OnClick="@(() => _end = _end.AddDays(63))">›</IonButton></div>
+        @for (var row = 0; row < 7; row++) {
+            <div class="calendar-row"><span class="muted">@("周" + "日一二三四五六"[(int)_end.AddDays(-62 + row).DayOfWeek])</span>
+            @for (var col = 0; col < 9; col++) {
+                var date = _end.AddDays(-62 + row + col * 7);
+                <div class="@Cell(date)" @onclick="@(() => _day = date)"></div>
+            }</div>
+        }
+    </div>
+    <h2>@_day.ToString("yyyy-MM-dd")</h2>
+    <div class="sheet"><div class="section-head"><span>阅读时长</span><strong>@Duration(Day.Sum(d => d.Seconds))</strong></div>
+        @foreach (var item in Day) { <div class="menu-item" @onclick="@(() => Nav.NavigateTo($"/book/{item.BookId}"))">@item.Title　@Duration(item.Seconds)</div> }
+        @if (!Day.Any()) { <div class="muted">当天暂无阅读记录</div> }
+    </div>
+    @if (Library.User.History.Count > 0) { <div class="sheet"><h2>最近阅读</h2>@foreach (var v in Library.User.History) {
+        <div class="menu-item" @onclick="@(() => Nav.NavigateTo($"/read/{v.Book.Id}/{v.Index}"))">@v.Book.Title</div>
+    }</div> }
+</div></IonContent></IonPage>
+@code {
+    private static DateOnly Today => DateOnly.FromDateTime(DateTime.Today);
+    private DateOnly _day = Today, _end = Today;
+    private string Cell(DateOnly d) => "calendar-cell" + (Library.User.Days.Any(v => v.Date == d) ? " day-read" : "") + (d == _day ? " day-selected" : "");
+    private IEnumerable<ReadingDay> Day => Library.User.Days.Where(d => d.Date == _day).OrderByDescending(d => d.Seconds);
+    private static string Duration(double s) => s switch { <= 0 => "0 分钟", < 60 => "不足1分钟", _ => $"{(int)(s / 60)}分钟" };
+}

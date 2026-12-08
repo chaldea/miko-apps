@@ -1,0 +1,11 @@
+@namespace MikoApp.Novel
+@if (Busy) { <div class="notice">加载中…</div> }
+else if (Error != null)
+{
+    <div class="notice">@Error</div><IonButton Fill="clear" OnClick="Retry">重试</IonButton>
+}
+@code {
+    [Parameter] public bool Busy { get; set; }
+    [Parameter] public string? Error { get; set; }
+    [Parameter] public EventCallback Retry { get; set; }
+}

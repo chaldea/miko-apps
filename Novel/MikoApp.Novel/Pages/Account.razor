@@ -1,0 +1,20 @@
+@page "/account"
+<IonPage><Header Title="个人资料" Back="true" /><IonContent><div class="wrap">
+    <div class="sheet"><div class="identity"><img class="avatar" src="res://Assets/avatar.jpg" /><div class="grow"><h2>@Library.User.Name</h2><span class="muted">本机读者</span></div><IonButton Fill="clear" OnClick="Edit">@(_edit ? "取消" : "编辑资料")</IonButton></div>
+        <div class="menu-item">成长记录</div><div class="muted">已读 @Library.User.History.Count 本　收藏 @Library.User.Shelf.Count 本</div>
+    </div>
+    @if (_edit) {
+        <div class="sheet"><IonInput Label="昵称" @bind-Value="_name" /><IonTextarea Label="个性签名" @bind-Value="_bio" />@foreach (var field in Fields) { <IonInput Label="@field" Value="@_contacts.GetValueOrDefault(field)" ValueChanged="@(v => _contacts[field] = v ?? "")" /> }<IonButton Disabled="@(string.IsNullOrWhiteSpace(_name))" OnClick="Save">保存资料</IonButton></div>
+    } else {
+        <div class="sheet"><h2>联系资料</h2>@foreach (var field in Fields) { <div class="info-row"><span>@field</span><span>@(Library.User.Contacts.TryGetValue(field,out var value) && value.Length > 0 ? value : "未填写")</span></div> }</div>
+        <div class="sheet"><h2>账号安全</h2><div class="info-row"><span>账户类型</span><span>本机资料</span></div></div>
+        <div class="sheet"><h2>个性资料</h2><div class="info-row"><span>用户签名</span><span>@(Library.User.Bio == "" ? "未填写" : Library.User.Bio)</span></div></div>
+    }
+</div></IonContent></IonPage>
+@code {
+    private bool _edit; private string _name = "", _bio = "";
+    private static readonly string[] Fields = ["邮箱","QQ号","个人网站"];
+    private Dictionary<string,string> _contacts = [];
+    private void Edit() { _name = Library.User.Name; _bio = Library.User.Bio; _contacts = new(Library.User.Contacts); _edit = !_edit; }
+    private void Save() { Library.User.Name = _name.Trim(); Library.User.Bio = _bio.Trim(); foreach (var field in Fields) Library.User.Contacts[field] = _contacts.GetValueOrDefault(field)?.Trim() ?? ""; Library.Save(); _edit = false; }
+}

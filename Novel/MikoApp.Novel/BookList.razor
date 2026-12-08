@@ -1,0 +1,19 @@
+@namespace MikoApp.Novel
+@foreach (var entry in Books.Select((book,index) => (book,index)))
+{
+    var b = entry.book;
+    <div @key="b.Id" class="book-row" @onclick="@(() => Nav.NavigateTo($"/book/{b.Id}"))">
+        <div class="cover-box"><img class="small-cover" src="@b.Cover" />
+            @if (Ranked) { <span class="rank-number">@(entry.index + 1)</span> }
+        </div>
+        <div class="row-copy"><div class="book-name">@b.Title</div>
+            @if (!string.IsNullOrWhiteSpace(b.Summary)) { <div class="blurb">@b.Summary</div> }
+            <div class="tag-row">@foreach (var tag in b.Tags) { <span class="category">@tag</span> }</div>
+            <div class="info-line"><span class="muted">@b.Author</span><span class="score">@b.Score</span></div>
+        </div>
+    </div>
+}
+@code {
+    [Parameter] public IEnumerable<Book> Books { get; set; } = [];
+    [Parameter] public bool Ranked { get; set; }
+}

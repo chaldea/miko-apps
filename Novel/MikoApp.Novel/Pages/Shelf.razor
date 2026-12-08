@@ -1,0 +1,45 @@
+@page "/shelf"
+<IonPage>
+    <IonSegment Value="@_tab" ValueChanged="@(v => _tab = v)">
+        <IonSegmentButton Value="书架"><IonLabel>我的书架</IonLabel></IonSegmentButton>
+        <IonSegmentButton Value="历史"><IonLabel>历史阅读</IonLabel></IonSegmentButton>
+    </IonSegment>
+    <div class="shelf-controls">
+        @if (!History) {
+            <span class="filter" @onclick="@(() => _reading = !_reading)">@(_reading ? "在读" : "全部") ﹀</span>
+            <span class="filter" @onclick="@(() => _byName = !_byName)">@(_byName ? "书名排序" : "最后更新") ﹀</span>
+        }
+        <div class="grow"><IonSearchbar Placeholder="搜索书名、作者" @bind-Value="_query" /></div>
+    </div>
+    <div class="shelf-note"><span>@(History ? "ⓘ　阅读历史保存在本地" : "ⓘ　收藏、书签保存在本机")</span>
+        @if (History && Library.User.History.Count > 0) { <span class="accent" @onclick="Clear">清空记录</span> }
+    </div>
+    <IonContent><div class="wrap">
+        @foreach (var b in Results) {
+            var visit = Library.User.History.FirstOrDefault(v => v.Book.Id == b.Id);
+            <div class="shelf-card"><img class="shelf-cover" src="@b.Cover" @onclick="@(() => Nav.NavigateTo($"/book/{b.Id}"))" />
+                <div class="row-copy" @onclick="@(() => Open(b, visit))"><div class="book-name">@b.Title</div><div class="muted">作者：@b.Author</div>
+                <div class="accent">@(visit == null ? "尚未开始阅读" : "读到：" + visit.Book.Chapters[visit.Index].Title)</div>
+                @if (!History && b.Latest != "") { <div class="shelf-latest">最新：@b.Latest</div><div class="muted">最后更新：@b.Updated</div> }
+                else if (visit != null) { <div class="muted">最后阅读：@visit.When.ToString("MM-dd HH:mm")</div> }
+                </div>
+            </div>
+        }
+        @if (!Results.Any()) { <div class="notice">@(History ? "暂无阅读记录" : "暂无匹配的收藏")</div> }
+    </div></IonContent>
+</IonPage>
+@code {
+    private string _tab = "书架", _query = "";
+    private bool _reading, _byName;
+    private bool History => _tab == "历史";
+    private IEnumerable<Book> Results {
+        get {
+            IEnumerable<Book> books = History ? Library.User.History.Select(v => v.Book) : Library.User.Shelf;
+            if (!History && _reading) books = books.Where(b => Library.User.History.Any(v => v.Book.Id == b.Id));
+            if (!History) books = _byName ? books.OrderBy(b => b.Title) : books.OrderByDescending(b => b.Updated, StringComparer.Ordinal);
+            return books.Where(b => (b.Title + b.Author).Contains(_query, StringComparison.OrdinalIgnoreCase));
+        }
+    }
+    private void Open(Book b, Visit? visit) => Nav.NavigateTo(History && visit != null ? $"/read/{b.Id}/{visit.Index}" : $"/book/{b.Id}");
+    private void Clear() { Library.User.History.Clear(); Library.Save(); }
+}

@@ -1,0 +1,10 @@
+@page "/messages"
+<IonPage><Header Title="消息中心" Back="true" /><IonContent>
+@foreach (var item in Items) {
+    <div class="menu-row" @onclick="@(() => _selected = _selected == item.Title ? "" : item.Title)"><IonIcon Icon="@item.Icon" /><div><div class="book-name">@item.Title</div><div class="muted">@(_selected == item.Title ? "暂无新消息" : item.Detail)</div></div></div>
+}
+</IonContent></IonPage>
+@code {
+    private string _selected = "";
+    private static readonly (string Title,string Icon,string Detail)[] Items = [("＠我的",Ionicons.AtOutline,"有人在帖子里 @ 我时会显示在这里"),("书评",Ionicons.Chatbox,"查看书评回复提醒"),("帖子",Ionicons.Apps,"查看帖子回复提醒")];
+}

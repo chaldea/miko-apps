@@ -47,6 +47,26 @@
         "project": "FBox/MikoApp.FBox.Verification",
         "files": ["01-devices.png", "10-monitor-100.png"]
       }
+    },
+    {
+      "id": "novel",
+      "name": "Novel",
+      "category": "阅读",
+      "description": "浏览轻小说推荐与榜单，把作品加入书架，从上次读到的章节继续。",
+      "tags": ["轻小说", "离线阅读", "Miko.Components"],
+      "platforms": ["Desktop", "Android", "iOS", "HarmonyOS"],
+      "sourcePath": "Novel",
+      "cover": {
+        "background": "#f3f3f5",
+        "accent": "#fc672e",
+        "eyebrow": "READING / 03",
+        "tagline": "Find a book.\nTurn the page.",
+        "screenshots": ["assets/screenshots/novel/discover.png", "assets/screenshots/novel/reader.png"]
+      },
+      "capture": {
+        "project": "Novel/MikoApp.Novel.Verification",
+        "files": ["01-discover.png", "03-reader.png"]
+      }
     }
   ]
 }

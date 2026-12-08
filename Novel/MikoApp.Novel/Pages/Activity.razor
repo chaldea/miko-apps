@@ -1,0 +1,32 @@
+@page "/activity/{Kind}"
+<IonPage><Header Title="@Title" Back="true" />
+@if (Kind != "interactions") {
+    <IonSegment Value="@_tab" ValueChanged="@(v => _tab = v)"><IonSegmentButton Value="main"><IonLabel>@Count　@Label</IonLabel></IonSegmentButton><IonSegmentButton Value="reply"><IonLabel>@ReplyCount　回复</IonLabel></IonSegmentButton></IonSegment>
+}
+<IonContent><div class="wrap">
+@if (Kind == "interactions") {
+    <div class="sheet"><h2>互动记录</h2><div class="muted">本机发布的帖子、书评与回复</div></div>
+    @foreach (var line in Events) { <div class="sheet"><div class="book-name">@line.Text</div><div class="muted">@line.When.ToString("yyyy-MM-dd HH:mm")</div></div> }
+    @if (!Events.Any()) { <div class="notice">暂无互动记录</div> }
+} else if (_tab == "main" && Kind == "posts" && Count > 0) {
+    @foreach (var post in Library.User.Posts) { <div class="sheet" @onclick="@(() => Nav.NavigateTo($"/post/{post.Id}"))"><h2>@post.Title</h2><div class="muted">@post.Section</div></div> }
+} else if (_tab == "main" && Kind == "chapters" && Count > 0) {
+    @foreach (var r in Library.User.ChapterReviews) {
+        <div class="sheet"><div class="book-name" @onclick="@(() => Nav.NavigateTo($"/book/{r.BookId}"))">@r.Title</div><p>@r.Body</p>
+        <IonButton Fill="clear" OnClick="@(() => Remove(r))">删除</IonButton></div>
+    }
+} else if (_tab == "reply" && ReplyCount > 0) {
+    @foreach (var r in Library.User.Replies) { <div class="sheet" @onclick="@(() => Nav.NavigateTo($"/post/{r.PostId}"))">@r.Body</div> }
+} else { <div class="menu-row"><IonIcon Icon="@Ionicons.Chatbox" /><div><strong>暂无@(_tab == "reply" ? "回复" : Label)</strong><div class="muted">@(Kind == "posts" ? "去圈子发布你的第一条帖子吧" : "发布后的内容会显示在这里")</div></div></div> }
+</div></IonContent></IonPage>
+@code {
+    [Parameter] public string Kind { get; set; } = "";
+    private string _tab = "main";
+    private string Label => Kind == "posts" ? "帖子" : "章评";
+    private string Title => Kind == "interactions" ? "我的互动" : "我的" + Label;
+    private int Count => Kind == "posts" ? Library.User.Posts.Count : Library.User.ChapterReviews.Count;
+    private void Remove(Review review) { Library.User.ChapterReviews.Remove(review); Library.Save(); }
+    private int ReplyCount => Kind == "posts" ? Library.User.Replies.Count : 0;
+    private IEnumerable<(string Text, DateTime When)> Events => Library.User.Posts.Select(p => (Text:p.Title,p.When))
+        .Concat(Library.User.Reviews.Select(r => (r.Body,r.When))).Concat(Library.User.Replies.Select(r => (r.Body,r.When))).OrderByDescending(e => e.When);
+}
