@@ -1,22 +1,40 @@
 @page "/profile"
 <IonPage>
-    <IonContent>
+    <IonContent><div class="profile-page">
         <div class="profile-banner">
             <div class="hero-haze"><CoverArt Class="hero-backdrop" Source="res://Assets/profile-background.png" /></div>
             <IonButton Class="profile-edit" Fill="clear" Href="/settings/account"><IconOnly><IonIcon Icon="@Ionicons.CreateOutline" /></IconOnly></IonButton>
-            <div class="profile-identity"><img src="res://Assets/icon.png" class="avatar" />
-            <h2>@(Library.Name.Length == 0 ? "漫画读者" : Library.Name)</h2>
-            <div class="profile-mode">@(Library.Demo ? "演示模式" : "在线模式")</div></div>
+            <div class="profile-identity">
+                <CoverArt Source="@Library.Avatar" Class="avatar" />
+                <div class="profile-name"><span>@Library.Name</span><span class="vip-level">VIP@(Library.VipLevel)</span></div>
+                <div class="profile-mode">@Library.Signature</div>
+            </div>
         </div>
-        <div class="wrap profile-content"><div class="actions">
-            <IonButton Fill="clear" Href="/shelf">我的书架</IonButton>
-            <IonButton Fill="clear" Href="/rewards">我的积分</IonButton>
-            <IonButton Fill="clear" Href="/browse/vip">VIP 专区</IonButton>
+        <div class="profile-wallet">
+            <div class="wallet-balance">
+                <div><span class="coin-icon">币</span> @Library.Coins</div>
+                <div><span class="bean-icon">豆</span> @Library.Points</div>
+            </div>
+            <div class="wallet-action"><IonIcon Icon="@Ionicons.TicketOutline" /><span>阅读券 @Library.ReadingTickets</span></div>
+            <div class="wallet-action"><IonIcon Icon="@Ionicons.ReceiptOutline" /><span>交易记录</span></div>
+            <div class="wallet-action"><IonIcon Icon="@Ionicons.HeartCircleOutline" /><span>自动购买</span></div>
         </div>
-        <IonList>
-            <IonItem Href="/settings" Detail="true"><IonLabel>设置</IonLabel></IonItem>
-            <IonItem Href="/settings/account" Detail="true"><IonLabel>个人资料</IonLabel></IonItem>
-            <IonItem Href="/settings/reader" Detail="true"><IonLabel>阅读设置</IonLabel></IonItem>
+        <IonList Class="profile-list">
+            <IonItem Href="/browse/vip" Detail="true" Lines="full"><IonLabel>我的VIP</IonLabel></IonItem>
+            <IonItem Href="/rewards" Detail="true" Lines="full"><IonLabel>充值</IonLabel></IonItem>
+            <IonItem Href="/shelf" Detail="true" Lines="none"><IonLabel>已购作品</IonLabel></IonItem>
         </IonList>
+        <IonList Class="profile-list">
+            <IonItem Lines="full"><IonToggle Checked="@Library.WifiOnly" CheckedChanged="@Library.SetWifiOnly">仅在Wifi环境下下载</IonToggle></IonItem>
+            <IonItem Lines="full"><IonToggle Checked="@Library.FavoriteUpdates" CheckedChanged="@Library.SetFavoriteUpdates">收藏更新提示</IonToggle></IonItem>
+            <IonItem Lines="full"><IonToggle Checked="@Library.Dark" CheckedChanged="@Library.SetDark">深色阅读背景</IonToggle></IonItem>
+            <IonItem Lines="none"><IonToggle Checked="@Library.Demo" CheckedChanged="@Library.SetDemo">演示模式</IonToggle></IonItem>
+        </IonList>
+        <IonList Class="profile-list">
+            <IonItem Href="/settings/reader" Detail="true" Lines="full"><IonLabel>青少年模式</IonLabel></IonItem>
+            <IonItem Href="/settings" Detail="true" Lines="full"><IonLabel>设置</IonLabel></IonItem>
+            <IonItem Href="/settings/terms" Detail="true" Lines="none"><IonLabel>意见反馈</IonLabel></IonItem>
+        </IonList>
+        <div class="profile-submit">我要投稿</div>
     </div></IonContent>
 </IonPage>

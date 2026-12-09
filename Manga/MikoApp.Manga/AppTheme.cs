@@ -25,21 +25,34 @@ internal static class AppTheme
         },
         Tab = new()
         {
-            BarHeight = 58,
-            BarColor = Color.FromHex("#202127"),
+            BarHeight = 60,
+            BarBackground = Color.White,
+            BarColor = Color.FromHex("#999aa8"),
             BarColorSelected = Color.FromHex("#8247f5"),
-            ButtonFontSize = 11,
-            ButtonIconSize = 24
+            ButtonFontSize = 12,
+            ButtonIconSize = 25
         },
         Segment = new()
         {
             ButtonColor = Color.FromHex("#93969b"),
             ButtonCheckedColor = Color.FromHex("#8247f5"),
             IndicatorColor = Color.FromHex("#8247f5"),
-            ButtonFontSize = 13,
-            ButtonMinHeight = 40,
+            ButtonFontSize = 16,
+            ButtonMinHeight = 46,
             ButtonMinWidth = 54,
             ButtonPaddingX = 12
+        },
+        Toggle = new()
+        {
+            TrackWidth = 42,
+            TrackHeight = 24,
+            TrackBackgroundOn = Color.FromHex("#8247f5"),
+            HandleWidth = 20,
+            HandleHeight = 20,
+            HandleTravel = 18,
+            HandleSpacing = 2,
+            HandleBackground = Color.White,
+            HandleBackgroundChecked = Color.White
         },
         Searchbar = new()
         {
@@ -52,9 +65,9 @@ internal static class AppTheme
         },
         Title = new()
         {
-            FontSize = 15,
+            FontSize = 18,
             TextAlign = TextAlign.Center
         },
-        Toolbar = new() { MinHeight = 50, Background = Color.FromHex("#8247f5"), Color = Color.White }
+        Toolbar = new() { MinHeight = 56, Background = Color.FromHex("#8247f5"), Color = Color.White }
     };
 }

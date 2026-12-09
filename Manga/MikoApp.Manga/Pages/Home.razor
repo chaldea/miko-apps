@@ -18,7 +18,7 @@
                 <div class="hero-haze"><CoverArt Source="@HeroImage" Class="hero-backdrop" /></div>
                 <div class="hero-frost"></div>
                 <div class="hero" @onclick="@(() => Nav.NavigateTo($"/comic/{Hero.Id}"))">
-                    <CoverArt Source="@HeroImage" Class="hero-art" Contain="@(Hero.Banner.Length > 0)" />
+                    <CoverArt Source="@HeroImage" Class="hero-art" />
                     <div class="hero-label">@Hero.Title</div>
                 </div>
                 <div class="hero-pagination">
@@ -32,21 +32,33 @@
             <div class="section">
                 <h2>精品 · 那些惊艳的巨作~</h2>
                 <ComicTiles Items="@Featured" Columns="2" Landscape="true" />
-                <IonButton Class="more" Fill="clear" Expand="block" Href="/browse/lists">查看更多 ›</IonButton>
+                <IonButton Class="more" Fill="clear" Expand="block" Href="/browse/lists">↻ 查看更多 ›</IonButton>
             </div>
             <div class="section">
                 <h2>为你推荐</h2>
                 <div class="feature-banner" @onclick="@(() => Nav.NavigateTo($"/comic/{Recommendation.Id}"))">
                     <CoverArt Class="feature-art" Source="@(Recommendation.Banner.Length > 0 ? Recommendation.Banner : Recommendation.Cover)" />
-                    <div class="tile-title">@Recommendation.Title</div>
-                    <div class="muted tile-subtitle">@Recommendation.Description</div>
+                    <div class="feature-title">@Recommendation.Title</div>
+                    <div class="muted feature-subtitle">@Recommendation.Description</div>
                 </div>
-                <ComicTiles Items="@_comics.Skip(5).Take(3)" />
-                <IonButton Class="more" Fill="clear" Expand="block" Href="/category">查看更多 ›</IonButton>
+                <ComicTiles Items="@_comics.Skip(10).Take(3)" ShowCategory="true" />
+                <IonButton Class="more" Fill="clear" Expand="block" Href="/category">↻ 查看更多 ›</IonButton>
             </div>
-            <div class="section"><h2>今日更新</h2><ComicTiles Items="@_comics.Skip(1).Take(6)" /><IonButton Class="more" Fill="clear" Expand="block" Href="/browse/updates">查看更多 ›</IonButton></div>
+            <div class="section">
+                <h2>热门 · 不可错过的漫画</h2>
+                <div class="feature-banner" @onclick="@(() => Nav.NavigateTo($"/comic/{PopularFeature.Id}"))">
+                    <CoverArt Class="feature-art" Source="@PopularFeature.Banner" />
+                    <div class="feature-title">@PopularFeature.Title</div>
+                    <div class="muted feature-subtitle">@PopularFeature.Description</div>
+                </div>
+                <ComicTiles Items="@_comics.Skip(25).Take(3)" ShowCategory="true" />
+                <IonButton Class="more" Fill="clear" Expand="block" Href="/browse/rank">↻ 点击查看 ›</IonButton>
+            </div>
+            <div class="section"><h2>热血 · 才是男人的信条！</h2><ComicTiles Items="@HotComics" ShowCategory="true" /><IonButton Class="more" Fill="clear" Expand="block" Href="/category">↻ 进入战场 ›</IonButton></div>
+            <div class="section"><h2>恋爱 · 是对你的欢喜~</h2><ComicTiles Items="@LoveComics" ShowCategory="true" /><IonButton Class="more" Fill="clear" Expand="block" Href="/category">↻ 查看更多 ›</IonButton></div>
+            <div class="section"><h2>今日更新</h2><ComicTiles Items="@_comics.Skip(1).Take(6)" ShowNew="true" ShowUpdateDate="true" /><IonButton Class="more" Fill="clear" Expand="block" Href="/browse/updates">↻ 查看更多 ›</IonButton></div>
             <div class="section"><h2>热门连载</h2><ComicTiles Items="@_comics.Skip(8).Take(6)" /><IonButton Class="more" Fill="clear" Expand="block" Href="/browse/rank">查看榜单 ›</IonButton></div>
-            <div class="section"><h2>追更书单</h2><ComicTiles Items="@_comics.Skip(14).Take(6)" /><IonButton Class="more" Fill="clear" Expand="block" Href="/browse/lists">查看更多 ›</IonButton></div>
+            <div class="section"><h2>追更书单</h2><ComicTiles Items="@_comics.Skip(14).Take(6)" Columns="2" Landscape="true" /><IonButton Class="more" Fill="clear" Expand="block" Href="/browse/lists">查看更多 ›</IonButton></div>
         }
     </div></IonContent>
 </IonPage>
@@ -66,6 +78,9 @@
         ? FeaturedIds.Select(id => _comics.FirstOrDefault(c => c.Id == id)).OfType<Comic>()
         : _comics.Skip(1).Take(4);
     private Comic Recommendation => _comics.FirstOrDefault(c => c.Id == "manhua-lingqi1") ?? _comics[^1];
+    private Comic PopularFeature => _comics.FirstOrDefault(c => c.Id == "manhua-shanhainizhan1") ?? Recommendation;
+    private IEnumerable<Comic> HotComics => _comics.Where(c => c.Category is "热血" or "冒险").Take(6);
+    private IEnumerable<Comic> LoveComics => _comics.Where(c => c.Category is "恋爱" or "搞笑").Take(6);
     protected override Task OnInitializedAsync() => Refresh();
     private Task Refresh() => Load(ct => Library.Browse("/", ct), comics => { _comics = comics; _slide = 0; });
 }

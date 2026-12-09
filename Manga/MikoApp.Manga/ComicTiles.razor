@@ -3,10 +3,25 @@
     <div class="tile-row">
         @foreach (var comic in row)
         {
+            var history = Shelf ? Library.History.FirstOrDefault(item => item.Comic.Id == comic.Id) : null;
             <div @key="comic.Id" class="comic-tile" @onclick="@(() => Nav.NavigateTo($"/comic/{comic.Id}"))">
-                <CoverArt Source="@(Landscape && comic.Banner.Length > 0 ? comic.Banner : comic.Cover)" Class="@(Landscape ? "comic-cover landscape-cover" : "comic-cover")" />
+                <div class="tile-media">
+                    <CoverArt Source="@(Landscape && comic.Banner.Length > 0 ? comic.Banner : comic.Cover)" Class="@(Landscape ? "comic-cover landscape-cover" : "comic-cover")" />
+                    @if (ShowNew) { <div class="new-badge">NEW</div> }
+                </div>
                 <div class="tile-title">@comic.Title</div>
-                <div class="muted tile-subtitle">@(Landscape ? comic.Description : comic.Latest)</div>
+                @if (ShowUpdateDate)
+                {
+                    <div class="update-date">更新:2026-12-08</div>
+                }
+                else if (Shelf)
+                {
+                    <div class="muted tile-subtitle">@(history is null ? $"未看/{comic.Latest}" : $"{history.Chapter.Title}/{comic.Latest}")</div>
+                }
+                else
+                {
+                    <div class="muted tile-subtitle">@(Landscape ? comic.Description : ShowCategory ? comic.Category : comic.Latest)</div>
+                }
             </div>
         }
         @for (var empty = row.Length; empty < Columns; empty++) { <div class="comic-tile"></div> }
@@ -16,4 +31,8 @@
     [Parameter] public IEnumerable<Comic> Items { get; set; } = [];
     [Parameter] public bool Landscape { get; set; }
     [Parameter] public int Columns { get; set; } = 3;
+    [Parameter] public bool ShowCategory { get; set; }
+    [Parameter] public bool ShowNew { get; set; }
+    [Parameter] public bool ShowUpdateDate { get; set; }
+    [Parameter] public bool Shelf { get; set; }
 }

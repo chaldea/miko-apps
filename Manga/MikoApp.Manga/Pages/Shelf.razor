@@ -1,35 +1,55 @@
 @page "/shelf"
 <IonPage>
     <div class="shelf-bar">
-    <IonSegment Value="@_tab" ValueChanged="SelectTab">
-        <IonSegmentButton Value="favorites">收藏</IonSegmentButton>
-        <IonSegmentButton Value="history">历史</IonSegmentButton>
-        <IonSegmentButton Value="downloads">下载</IonSegmentButton>
-    </IonSegment>
-    @if (_tab == "favorites" && Library.Favorites.Any())
-    {
-        <IonButton Fill="clear" Size="small" OnClick="@(() => _editing = !_editing)">@(_editing ? "完成" : "编辑")</IonButton>
-    }
-    </div>
-    <IonContent><div class="wrap">
-        @if (_tab == "favorites" && _editing && Library.Favorites.Any())
+        <IonSegment Value="@_tab" ValueChanged="SelectTab">
+            <IonSegmentButton Value="favorites">收藏</IonSegmentButton>
+            <IonSegmentButton Value="history">历史</IonSegmentButton>
+            <IonSegmentButton Value="downloads">下载</IonSegmentButton>
+        </IonSegment>
+        @if (HasItems)
         {
-            @foreach (var comic in Library.Favorites.ToArray())
+            <IonButton Fill="clear" Size="small" OnClick="@(() => _editing = !_editing)">@(_editing ? "完成" : "编辑")</IonButton>
+        }
+    </div>
+    <IonContent><div class="wrap shelf-content">
+        @if (_editing && HasItems)
+        {
+            @if (_tab == "favorites")
             {
-                <div class="edit-row" @key="comic.Id"><div class="grow">@comic.Title</div>
-                    <IonButton Fill="clear" Color="danger" Size="small" OnClick="@(() => Remove(comic))">取消收藏</IonButton>
-                </div>
+                @foreach (var comic in Library.Favorites.ToArray())
+                {
+                    <div class="edit-row" @key="comic.Id"><CoverArt Class="edit-cover" Source="@comic.Cover" /><div class="grow">@comic.Title</div>
+                        <IonButton Fill="clear" Color="danger" Size="small" OnClick="@(() => Remove(comic))">取消收藏</IonButton>
+                    </div>
+                }
+            }
+            else
+            {
+                @foreach (var item in Readings.ToArray())
+                {
+                    <div class="edit-row" @key="item.Comic.Id"><CoverArt Class="edit-cover" Source="@item.Comic.Cover" /><div class="grow">@item.Comic.Title</div>
+                        <IonButton Fill="clear" Color="danger" Size="small" OnClick="@(() => Remove(item))">删除</IonButton>
+                    </div>
+                }
             }
         }
-        else if (_tab == "favorites" && Library.Favorites.Any()) { <ComicTiles Items="@Library.Favorites" /> }
+        else if (_tab == "favorites" && Library.Favorites.Any())
+        {
+            <ComicTiles Items="@Library.Favorites" Shelf="true" />
+        }
         else if (_tab != "favorites" && Readings.Any())
         {
+            <div class="history-group">更早</div>
             @foreach (var item in Readings)
             {
-                <div class="comic-row" @key="item.Chapter.Id" @onclick="@(() => Nav.NavigateTo($"/read/{item.Comic.Id}/{item.Chapter.Id}/{item.Index}"))">
-                    <CoverArt Class="row-cover" Source="@item.Comic.Cover" />
-                    <div class="grow"><div class="tile-title">@item.Comic.Title</div><div class="muted">@item.Chapter.Title · 第 @(item.Index + 1) 页</div></div>
-                    <IonIcon Icon="@Ionicons.ChevronForwardOutline" />
+                <div class="reading-row" @key="item.Comic.Id">
+                    <div class="reading-main" @onclick="@(() => Open(item))">
+                        <CoverArt Class="reading-cover" Source="@item.Comic.Cover" />
+                        <div class="grow reading-copy"><div class="reading-title">@item.Comic.Title</div><div class="muted">@item.Comic.Author</div>
+                            <div class="muted">@(_tab == "downloads" ? "已下载 · 3 页" : $"更新至{item.Comic.Latest}")</div>
+                        </div>
+                    </div>
+                    <IonButton Class="continue-button" Fill="outline" Size="small" OnClick="@(() => Open(item))">@(_tab == "downloads" ? "阅读" : $"续看{item.Chapter.Title}")</IonButton>
                 </div>
             }
         }
@@ -41,13 +61,12 @@
 </IonPage>
 @code {
     private bool _editing;
-    private void SelectTab(string? tab) { _tab = tab ?? "favorites"; _editing = false; }
-    private void Remove(Comic comic)
-    {
-        Library.ToggleFavorite(comic);
-        if (!Library.Favorites.Any()) _editing = false;
-    }
     private string _tab = "favorites";
     private IEnumerable<Reading> Readings => _tab == "downloads" ? Library.Downloads : Library.History;
+    private bool HasItems => _tab == "favorites" ? Library.Favorites.Any() : Readings.Any();
     private string EmptyText => _tab switch { "history" => "暂无阅读历史", "downloads" => "暂无下载", _ => "还没有收藏漫画" };
+    private void SelectTab(string? tab) { _tab = tab ?? "favorites"; _editing = false; }
+    private void Open(Reading item) => Nav.NavigateTo($"/read/{item.Comic.Id}/{item.Chapter.Id}/{item.Index}");
+    private void Remove(Comic comic) { Library.ToggleFavorite(comic); if (!HasItems) _editing = false; }
+    private void Remove(Reading item) { Library.RemoveReading(item, _tab == "downloads"); if (!HasItems) _editing = false; }
 }

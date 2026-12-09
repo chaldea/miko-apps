@@ -10,7 +10,12 @@
                     @foreach (var tab in Tabs)
                     {
                         <IonTabButton @key="tab.Path" Href="@tab.Path" Selected="@Active(tab.Path)">
-                            <IonIcon Icon="@tab.Icon" /><IonLabel>@tab.Label</IonLabel>
+                            <IonIcon Icon="@(Active(tab.Path) ? tab.ActiveIcon : tab.Icon)" />
+                            <IonLabel>@tab.Label</IonLabel>
+                            @if (tab.Path == "/rewards" || (tab.Path == "/shelf" && Library.Favorites.Any()))
+                            {
+                                <IonBadge Class="tab-dot" Color="warning"></IonBadge>
+                            }
                         </IonTabButton>
                     }
                 </IonTabBar>
@@ -20,8 +25,10 @@
 </IonApp>
 @code {
     private bool Active(string path) => Nav.CurrentPath == path;
-    private static readonly (string Path, string Label, string Icon)[] Tabs = [
-        ("/","首页",Ionicons.HomeOutline), ("/category","分类",Ionicons.GridOutline),
-        ("/rewards","福利中心",Ionicons.GiftOutline), ("/shelf","书架",Ionicons.BookOutline),
-        ("/profile","我的",Ionicons.PersonOutline)];
+    private static readonly (string Path, string Label, string Icon, string ActiveIcon)[] Tabs = [
+        ("/","首页",Ionicons.HomeOutline,Ionicons.Home),
+        ("/category","分类",Ionicons.GridOutline,Ionicons.Grid),
+        ("/rewards","福利中心",Ionicons.GiftOutline,Ionicons.Gift),
+        ("/shelf","书架",Ionicons.BookOutline,Ionicons.Book),
+        ("/profile","我的",Ionicons.PersonOutline,Ionicons.Person)];
 }
