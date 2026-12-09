@@ -1,0 +1,374 @@
+[
+  {
+    "Id": "manhua-yidengjiading",
+    "Title": "一等家丁",
+    "Cover": "res://Assets/manhua-yidengjiading.jpg",
+    "Banner": "res://Assets/banner.jpg",
+    "Author": "",
+    "Category": "冒险",
+    "Description": "穿越异世，从家丁开始的冒险故事。",
+    "Latest": "试读"
+  },
+  {
+    "Id": "manhua-yaoguaiyuwo",
+    "Title": "妖怪与我",
+    "Cover": "res://Assets/manhua-yaoguaiyuwo.jpg",
+    "Banner": "",
+    "Author": "ふに·无9",
+    "Category": "恋爱",
+    "Description": "拥有灵感的少年因为能看见一般人看不见的妖怪而受排挤，於...",
+    "Latest": "番外3"
+  },
+  {
+    "Id": "manhua-beiyiquanbanzuidijiamaidiaodewo-shijishangshuzhizuiding",
+    "Title": "被以全班最低价卖掉的我，实际上数值最顶",
+    "Cover": "res://Assets/manhua-beiyiquanbanzuidijiamaidiaodewo-shijishangshuzhizuiding.jpg",
+    "Banner": "res://Assets/manhua-beiyiquanbanzuidijiamaidiaodewo-shijishangshuzhizuiding-wide.jpg",
+    "Author": "RYOMA",
+    "Category": "冒险",
+    "Description": "从「最低价」的奴隶开始，少年一步步成为英雄！ 最强的机器...",
+    "Latest": "第27话"
+  },
+  {
+    "Id": "manhua-sishenghuoyuzaigongsishidexingxiangjieranbutongdeerren",
+    "Title": "私生活与在公司时的形象截然不同的二人",
+    "Cover": "res://Assets/manhua-sishenghuoyuzaigongsishidexingxiangjieranbutongdeerren.jpg",
+    "Banner": "",
+    "Author": "金沢真之介",
+    "Category": "热血",
+    "Description": "金沢真之介老師新連載，如此反差的作品。",
+    "Latest": "第83话"
+  },
+  {
+    "Id": "manhua-shenweimozudewoxiangxiangyongzhexiaoduidekeainvhaigaobai",
+    "Title": "身为魔族的我想向勇者小队的可爱女孩告白",
+    "Cover": "res://Assets/manhua-shenweimozudewoxiangxiangyongzhexiaoduidekeainvhaigaobai.jpg",
+    "Banner": "",
+    "Author": "海李 水星",
+    "Category": "恋爱",
+    "Description": "转生成为了魔族，却发现讨伐自己的勇者小队中的奶妈是自己...",
+    "Latest": "第65话"
+  },
+  {
+    "Id": "manhua-guyadeqishenchu",
+    "Title": "孤鸦的栖身处",
+    "Cover": "res://Assets/manhua-guyadeqishenchu.jpg",
+    "Banner": "",
+    "Author": "こう森",
+    "Category": "校园",
+    "Description": "孤鸦的栖身处",
+    "Latest": "第17话"
+  },
+  {
+    "Id": "manhua-leiduxiongdi-mizhiwu-wanquanfanzuidemiti",
+    "Title": "雷顿兄弟·迷之屋 完全犯罪的谜题",
+    "Cover": "res://Assets/manhua-leiduxiongdi-mizhiwu-wanquanfanzuidemiti.jpg",
+    "Banner": "",
+    "Author": "level 5",
+    "Category": "校园",
+    "Description": "level 5制作的大人气解谜游戏《雷顿教授》的手游作品《雷顿...",
+    "Latest": "第41话"
+  },
+  {
+    "Id": "manhua-nvwangdegou",
+    "Title": "女王的狗",
+    "Cover": "res://Assets/manhua-nvwangdegou.jpg",
+    "Banner": "",
+    "Author": "ヨンカズ",
+    "Category": "恋爱",
+    "Description": "四子夺嫡，王女该如何上位？",
+    "Latest": "第18话"
+  },
+  {
+    "Id": "manhua-fanpaiqianjindebufaqingshi",
+    "Title": "反派千金的不法情事",
+    "Cover": "res://Assets/manhua-fanpaiqianjindebufaqingshi.jpg",
+    "Banner": "",
+    "Author": "叶月双",
+    "Category": "冒险",
+    "Description": "公爵千金爱丽丝因冤罪而被烙上「反派千金」的骂名，\n因而...",
+    "Latest": "第46话"
+  },
+  {
+    "Id": "manhua-lingqi1",
+    "Title": "灵契",
+    "Cover": "res://Assets/manhua-lingqi1.jpg",
+    "Banner": "res://Assets/manhua-lingqi1-wide.jpg",
+    "Author": "瓶子",
+    "Category": "热血",
+    "Description": "一人一灵搭伙儿过日子同时拯救世界，现代都市背景下虚构的...",
+    "Latest": "1.2元旦签售会"
+  },
+  {
+    "Id": "manhua-wozhenmeixiangchongshenga1",
+    "Title": "我真没想重生啊",
+    "Cover": "res://Assets/manhua-wozhenmeixiangchongshenga1.jpg",
+    "Banner": "res://Assets/manhua-wozhenmeixiangchongshenga1-wide.jpg",
+    "Author": "噼咔噼",
+    "Category": "校园",
+    "Description": "万万没想到，社会精英、钻石单身汉的陈汉升居然重生了，一...",
+    "Latest": "第547回 名言名句：都他妈的赖郑观媞！"
+  },
+  {
+    "Id": "manhua-xinjinvbeizhichangruannuonanshenggaodeyituanzaodegushi",
+    "Title": "心机女被职场软糯男生搞得一团糟的故事",
+    "Cover": "res://Assets/manhua-xinjinvbeizhichangruannuonanshenggaodeyituanzaodegushi.jpg",
+    "Banner": "",
+    "Author": "如日やさか",
+    "Category": "奇幻",
+    "Description": "画师如日やさか的网络连载。\n一个颇有心机（？）的女孩，...",
+    "Latest": "第30话"
+  },
+  {
+    "Id": "manhua-shuozhejianshenhuatideren-vs-shitugandiaotaderen",
+    "Title": "说着健身话题的人 VS 试图干掉他的人",
+    "Cover": "res://Assets/manhua-shuozhejianshenhuatideren-vs-shitugandiaotaderen.jpg",
+    "Banner": "",
+    "Author": "すてら",
+    "Category": "冒险",
+    "Description": "这是一个因为狮子神先生和黎明之间的对话错位，导致狮子神...",
+    "Latest": "短篇"
+  },
+  {
+    "Id": "manhua-linjiadajiejiexiangyao-xxx",
+    "Title": "邻家大姐姐想要XXX",
+    "Cover": "res://Assets/manhua-linjiadajiejiexiangyao-xxx.jpg",
+    "Banner": "",
+    "Author": "照玉ぽてこら",
+    "Category": "冒险",
+    "Description": "无法从父母那里得到温饱的少年·直人的身边突然出现的邻家漂...",
+    "Latest": "第23.1话"
+  },
+  {
+    "Id": "manhua-yuyezhiyue",
+    "Title": "雨夜明月",
+    "Cover": "res://Assets/manhua-yuyezhiyue.jpg",
+    "Banner": "",
+    "Author": "くずしろ",
+    "Category": "搞笑",
+    "Description": "金田一咲希在高中入学前的某一天，在去上钢琴课的途中，与...",
+    "Latest": "第50话"
+  },
+  {
+    "Id": "manhua-mingmingshinanhaiziqueshimofashaonv-mofashaonvhaonandang",
+    "Title": "明明是男孩子却是魔法少女？！魔法少女好难当",
+    "Cover": "res://Assets/manhua-mingmingshinanhaiziqueshimofashaonv-mofashaonvhaonandang.jpg",
+    "Banner": "",
+    "Author": "あづまとばり",
+    "Category": "搞笑",
+    "Description": "“这个世界是有魔法少女的哦？”但是魔法少女怎么会是男孩...",
+    "Latest": "第18话"
+  },
+  {
+    "Id": "manhua-dujuandehunyue",
+    "Title": "杜鹃的婚约",
+    "Cover": "res://Assets/manhua-dujuandehunyue.jpg",
+    "Banner": "",
+    "Author": "吉河美希",
+    "Category": "校园",
+    "Description": "欢迎观看【杜鹃的婚约】漫画",
+    "Latest": "第320话 试看"
+  },
+  {
+    "Id": "manhua-suiranwoshibuwanmeienv",
+    "Title": "虽然我是不完美恶女",
+    "Cover": "res://Assets/manhua-suiranwoshibuwanmeienv.jpg",
+    "Banner": "",
+    "Author": "中村飒希",
+    "Category": "搞笑",
+    "Description": "“雏宫”——那是为了培养下一代的妃子，从五个名家聚集了...",
+    "Latest": "第56.2话 试看"
+  },
+  {
+    "Id": "manhua-youzilingzuopinji-chahuachuangzuojiqiao-yunyongtoumingshuicaimiaohuirerenlianaideshaonv",
+    "Title": "优子铃作品集&插画创作技巧",
+    "Cover": "res://Assets/manhua-youzilingzuopinji-chahuachuangzuojiqiao-yunyongtoumingshuicaimiaohuirerenlianaideshaonv.jpg",
+    "Banner": "",
+    "Author": "優子鈴",
+    "Category": "搞笑",
+    "Description": "人气插画家优子铃的首部官方作品集！ 优子铃以擅长描绘优雅...",
+    "Latest": "画集"
+  },
+  {
+    "Id": "manhua-flehmen",
+    "Title": "FLEHMEN",
+    "Cover": "res://Assets/manhua-flehmen.jpg",
+    "Banner": "",
+    "Author": "山口譲司",
+    "Category": "恋爱",
+    "Description": "看起来像智斗的麻将漫，但过程根本不重要。 那个男人的笑容...",
+    "Latest": "全一卷"
+  },
+  {
+    "Id": "manhua-zaishouxuannvyoushenbianzhaodaodetianlingtongxue",
+    "Title": "在首选女友身边找到的天铃同学",
+    "Cover": "res://Assets/manhua-zaishouxuannvyoushenbianzhaodaodetianlingtongxue.jpg",
+    "Banner": "",
+    "Author": "裕时悠示",
+    "Category": "奇幻",
+    "Description": "《只有我知道的隐藏女主角，从朋友开始的恋爱喜剧》 茂木福...",
+    "Latest": "第8话"
+  },
+  {
+    "Id": "manhua-womenzhijian-zhichayigouxihuan",
+    "Title": "三组青梅",
+    "Cover": "res://Assets/manhua-womenzhijian-zhichayigouxihuan.jpg",
+    "Banner": "",
+    "Author": "イトノコ",
+    "Category": "校园",
+    "Description": "身高超過 170 公分的實里，因為太高而自卑；比她矮一點的隼...",
+    "Latest": "第55话"
+  },
+  {
+    "Id": "manhua-sanyuansuofeiyacaibukepane",
+    "Title": "三原索菲亞才不可怕呢",
+    "Cover": "res://Assets/manhua-sanyuansuofeiyacaibukepane.jpg",
+    "Banner": "",
+    "Author": "笹仓绫人",
+    "Category": "恋爱",
+    "Description": "世上有着诸如道祖神、稻荷神的神明，但人们却认为他们的存...",
+    "Latest": "第13话"
+  },
+  {
+    "Id": "manhua-pingfanmoqidexingfulianai",
+    "Title": "平凡無奇的幸福戀愛",
+    "Cover": "res://Assets/manhua-pingfanmoqidexingfulianai.jpg",
+    "Banner": "",
+    "Author": "イヌヅカヒロ",
+    "Category": "搞笑",
+    "Description": "校園裡備受矚目的完美女神三島幸，竟然主動接近了毫不起眼...",
+    "Latest": "番外"
+  },
+  {
+    "Id": "manhua-nengtingdaoxinshengdetadegushi",
+    "Title": "能听到心声的她的故事",
+    "Cover": "res://Assets/manhua-nengtingdaoxinshengdetadegushi.jpg",
+    "Banner": "",
+    "Author": "ちくわ。",
+    "Category": "搞笑",
+    "Description": "生来就能听到别人心声的女生、深见心。她非常、讨厌别人说...",
+    "Latest": "第16话"
+  },
+  {
+    "Id": "manhua-bailianchengshen2",
+    "Title": "百炼成神",
+    "Cover": "res://Assets/manhua-bailianchengshen2.jpg",
+    "Banner": "res://Assets/manhua-bailianchengshen2-wide.jpg",
+    "Author": "燃哉工作室",
+    "Category": "奇幻",
+    "Description": "现身为卑微家奴的罗征，本身家中大少爷，因家族败落，妹妹...",
+    "Latest": "第1293回 新生",
+    "Completed": true
+  },
+  {
+    "Id": "manhua-baiqingqingdeyishijiemaoxian",
+    "Title": "白箐箐的异世界冒险",
+    "Cover": "res://Assets/manhua-baiqingqingdeyishijiemaoxian.jpg",
+    "Banner": "res://Assets/manhua-baiqingqingdeyishijiemaoxian-wide.jpg",
+    "Author": "白菁菁",
+    "Category": "奇幻",
+    "Description": "新时代超级无敌美少女竟穿越至异世界，并在此展开了一段奇...",
+    "Latest": "第758回 第758话"
+  },
+  {
+    "Id": "manhua-shanhainizhan1",
+    "Title": "山海逆战",
+    "Cover": "res://Assets/manhua-shanhainizhan1.jpg",
+    "Banner": "res://Assets/manhua-shanhainizhan1-wide.jpg",
+    "Author": "邱福龙",
+    "Category": "奇幻",
+    "Description": "山海世界，人与异兽谁胜谁负！",
+    "Latest": "第1022回 山海有尽·聚散有时（下）",
+    "Completed": true
+  },
+  {
+    "Id": "manhua-maixiangkelimasha",
+    "Title": "迈向克里玛莎",
+    "Cover": "res://Assets/manhua-maixiangkelimasha.jpg",
+    "Banner": "res://Assets/manhua-maixiangkelimasha-wide.jpg",
+    "Author": "作者：我是隐身的",
+    "Category": "奇幻",
+    "Description": "一个邪恶的巫妖，最终变成圣骑士的冒险之旅。",
+    "Latest": ""
+  },
+  {
+    "Id": "manhua-beizhuifangdezhuanshengchongqishiyongyouxizhishikaiwushuang",
+    "Title": "被追放的转生重骑士用游戏知识开无双",
+    "Cover": "res://Assets/manhua-beizhuifangdezhuanshengchongqishiyongyouxizhishikaiwushuang.jpg",
+    "Banner": "res://Assets/manhua-beizhuifangdezhuanshengchongqishiyongyouxizhishikaiwushuang-wide.jpg",
+    "Author": "猫子 武六甲理衣",
+    "Category": "奇幻",
+    "Description": "「一無是處……身為劍聖的兒子、居然還會抽到籤王！」 15歲...",
+    "Latest": ""
+  },
+  {
+    "Id": "manhua-wind-breaker",
+    "Title": "WIND BREAKER",
+    "Cover": "res://Assets/manhua-wind-breaker.jpg",
+    "Banner": "res://Assets/manhua-wind-breaker-wide.jpg",
+    "Author": "にいさとる",
+    "Category": "奇幻",
+    "Description": "他们是最恶的不良军团，以及，镇上英雄。",
+    "Latest": ""
+  },
+  {
+    "Id": "manhua-huaxunlinran",
+    "Title": "花薰凛然",
+    "Cover": "res://Assets/manhua-huaxunlinran.jpg",
+    "Banner": "res://Assets/manhua-huaxunlinran-wide.jpg",
+    "Author": "三香见サカ",
+    "Category": "奇幻",
+    "Description": "在某个地方，有两个相邻的高中。聚集了笨蛋的底层男子学校·...",
+    "Latest": ""
+  },
+  {
+    "Id": "manhua-jiechudemolijiangyi-gudingxianehaikuan",
+    "Title": "借出的魔力将以【固定限额还款】?",
+    "Cover": "res://Assets/manhua-jiechudemolijiangyi-gudingxianehaikuan.jpg",
+    "Banner": "res://Assets/manhua-jiechudemolijiangyi-gudingxianehaikuan-wide.jpg",
+    "Author": "饭岛しんごう",
+    "Category": "奇幻",
+    "Description": "描述主角雷特复仇的故事。雷特的特殊天赋是能够将自己的魔...",
+    "Latest": ""
+  },
+  {
+    "Id": "manhua-luanshiqianjinniya-lisidu",
+    "Title": "乱世千金妮雅．利斯頓",
+    "Cover": "res://Assets/manhua-luanshiqianjinniya-lisidu.jpg",
+    "Banner": "res://Assets/manhua-luanshiqianjinniya-lisidu-wide.jpg",
+    "Author": "南野海風",
+    "Category": "奇幻",
+    "Description": "轉生為病弱美少女的英雄，有如天使一般的亂世千金的最強無...",
+    "Latest": ""
+  },
+  {
+    "Id": "manhua-yinghuochongzhihun",
+    "Title": "萤火虫之婚",
+    "Cover": "res://Assets/manhua-yinghuochongzhihun.jpg",
+    "Banner": "res://Assets/manhua-yinghuochongzhihun-wide.jpg",
+    "Author": "橘オレコ",
+    "Category": "奇幻",
+    "Description": "千金小姐与杀手...绝对没有交集的两个人间的契约结婚爱情喜...",
+    "Latest": ""
+  },
+  {
+    "Id": "manhua-zhuanshengweigushimuhouzhumou",
+    "Title": "转生为故事幕后主谋",
+    "Cover": "res://Assets/manhua-zhuanshengweigushimuhouzhumou.jpg",
+    "Banner": "res://Assets/manhua-zhuanshengweigushimuhouzhumou-wide.jpg",
+    "Author": "濑川はじめ 结城凉",
+    "Category": "奇幻",
+    "Description": "有一款风靡全球的游戏叫「七英雄传说」 。 莲因为以世界最...",
+    "Latest": ""
+  },
+  {
+    "Id": "manhua-bingzhichengbi",
+    "Title": "冰之城壁",
+    "Cover": "res://Assets/manhua-bingzhichengbi.jpg",
+    "Banner": "res://Assets/manhua-bingzhichengbi-wide.jpg",
+    "Author": "阿賀沢紅茶",
+    "Category": "奇幻",
+    "Description": "冰川小雪不擅長與人交往，在自己和別人之間築起了一道牆。 ...",
+    "Latest": ""
+  }
+]

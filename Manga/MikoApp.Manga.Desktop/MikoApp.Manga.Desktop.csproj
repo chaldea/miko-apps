@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net11.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <StartupObject>MikoApp.Manga.Desktop.Program</StartupObject>
+    <StartupType>Desktop</StartupType>
+    <ApplicationIcon>../Branding/appicon.ico</ApplicationIcon>
+    <Title>Manga</Title>
+    <Product>Manga</Product>
+  </PropertyGroup>
+  <Import Project="../../Startup.props" />
+
+  <ItemGroup>
+    <EmbeddedResource Include="../Branding/appicon.png" LogicalName="Manga.AppIcon.png" />
+    <ProjectReference Include="..\MikoApp.Manga\MikoApp.Manga.csproj" />
+  </ItemGroup>
+
+</Project>

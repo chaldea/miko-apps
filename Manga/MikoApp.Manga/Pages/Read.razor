@@ -1,0 +1,53 @@
+@page "/read/{Id}/{ChapterId}/{Start:int}"
+@inherits LoadPage
+<IonPage>
+    @if (_source is not null)
+    {
+        <ComicReader Source="@_source" Index="@_index" IndexChanged="Remember" BackRequested="Back"
+            Orientation="@(Library.Vertical ? ReaderOrientation.Vertical : ReaderOrientation.Horizontal)"
+            Direction="@(Library.RightToLeft ? ReaderDirection.RightToLeft : ReaderDirection.LeftToRight)"
+            Background="@(Library.Dark ? Color.Black : Color.White)" Style="@Full" Texts="@ReaderTexts.Chinese" />
+    }
+    else
+    {
+        <Header Title="阅读" Back="true" />
+        <IonContent><Status Busy="@Busy" Error="@Error" Retry="Refresh" /></IonContent>
+    }
+</IonPage>
+@code {
+    [Parameter] public string Id { get; set; } = "";
+    [Parameter] public string ChapterId { get; set; } = "";
+    [Parameter] public int Start { get; set; }
+    private static readonly Style Full = new() { FlexGrow = 1, Height = Length.Percent(100) };
+    private IReaderSource? _source;
+    private Comic? _comic;
+    private Chapter? _chapter;
+    private int _index;
+    private (string Id, string ChapterId, int Start)? _route;
+
+    protected override Task OnParametersSetAsync()
+    {
+        var route = (Id, ChapterId, Start);
+        if (_route == route) return Task.CompletedTask;
+        _route = route;
+        _source = null;
+        return Refresh();
+    }
+
+    private Task Refresh() => Load(async ct =>
+    {
+        var saved = Library.Downloads.FirstOrDefault(item => item.Comic.Id == Id && item.Chapter.Id == ChapterId);
+        var detail = saved is null ? await Library.Detail(Id, ct) : new ComicDetail(saved.Comic, [saved.Chapter]);
+        var chapter = detail.Chapters.FirstOrDefault(c => c.Id == ChapterId) ?? throw new InvalidOperationException("章节暂不可用");
+        var source = await Library.Open(detail.Comic, chapter, ct);
+        var document = await source.GetDocumentAsync(ct);
+        return (detail.Comic, chapter, source, Math.Clamp(Start, 0, document.Entries.Count - 1));
+    }, result => (_comic, _chapter, _source, _index) = result);
+
+    private void Remember(int index)
+    {
+        if (_comic is not null && _chapter is not null) Library.Remember(_comic, _chapter, index);
+    }
+
+    private void Back() { if (!Nav.NavigateBack()) Nav.NavigateTo($"/comic/{Id}"); }
+}
