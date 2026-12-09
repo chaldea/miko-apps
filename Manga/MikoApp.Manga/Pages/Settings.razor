@@ -2,49 +2,71 @@
 @page "/settings/{Screen}"
 <IonPage>
     <Header Title="@Title" Back="true" />
-    <IonContent><div class="wrap">
+    <IonContent><div class="settings-page">
         @switch (Screen)
         {
             case "account":
-                <IonList><IonItem><IonInput Label="昵称" @bind-Value="_name" /></IonItem></IonList>
-                <IonButton OnClick="SaveName">保存</IonButton>
-                @if (_saved) { <div class="notice">昵称已保存</div> }
+                <IonList Class="settings-list account-list">
+                    <IonItem Detail="true" Lines="full"><Start><CoverArt Class="account-avatar" Source="@Library.Avatar" /></Start><ChildContent><IonLabel>头像</IonLabel></ChildContent></IonItem>
+                    <IonItem Lines="full"><IonInput Label="昵称" @bind-Value="_name" /></IonItem>
+                    <IonItem Lines="none"><ChildContent><IonLabel>个性签名</IonLabel></ChildContent><End><IonNote>@Library.Signature</IonNote></End></IonItem>
+                </IonList>
+                <div class="account-save"><IonButton Expand="block" OnClick="SaveName">保存资料</IonButton>@if (_saved) { <div class="notice">昵称已保存</div> }</div>
+                <IonList Class="settings-list">
+                    <IonItem Detail="true" Lines="full"><ChildContent><IonLabel>性别</IonLabel></ChildContent><End><IonNote>@Library.Gender</IonNote></End></IonItem>
+                    <IonItem Detail="true" Lines="full"><ChildContent><IonLabel>生日</IonLabel></ChildContent><End><IonNote>@Library.Birthday</IonNote></End></IonItem>
+                    <IonItem Detail="true" Lines="none"><ChildContent><IonLabel>职业</IonLabel></ChildContent><End><IonNote>@Library.Occupation</IonNote></End></IonItem>
+                </IonList>
+                <IonList Class="settings-list">
+                    <IonItem Detail="true" Lines="full"><IonLabel>修改密码</IonLabel></IonItem>
+                    <IonItem Detail="true" Lines="none"><ChildContent><IonLabel>绑定手机</IonLabel></ChildContent><End><IonNote>@Library.Phone</IonNote></End></IonItem>
+                </IonList>
                 break;
             case "reader":
-                <IonList>
-                    <IonItem><IonToggle Checked="@Library.Vertical" CheckedChanged="@Library.SetVertical">纵向阅读</IonToggle></IonItem>
-                    <IonItem><IonToggle Checked="@Library.RightToLeft" CheckedChanged="@Library.SetRightToLeft">从右到左翻页</IonToggle></IonItem>
-                    <IonItem><IonToggle Checked="@Library.Dark" CheckedChanged="@Library.SetDark">深色阅读背景</IonToggle></IonItem>
+                <IonList Class="settings-list reader-list">
+                    <IonItem Lines="full"><IonToggle Checked="@Library.WifiOnly" CheckedChanged="@Library.SetWifiOnly">仅Wifi时下载</IonToggle></IonItem>
+                    <IonItem Lines="full"><IonToggle Checked="@Library.FavoriteUpdates" CheckedChanged="@Library.SetFavoriteUpdates">收藏更新提示</IonToggle></IonItem>
+                    <IonItem Lines="full"><IonToggle Checked="@Library.Dark" CheckedChanged="@Library.SetDark">夜间模式</IonToggle></IonItem>
+                    <IonItem Lines="full"><IonToggle Checked="@Library.VolumeKeys" CheckedChanged="@Library.SetVolumeKeys">使用音量键翻页</IonToggle></IonItem>
+                    <IonItem Lines="full"><IonToggle Checked="@Library.Vertical" CheckedChanged="@Library.SetVertical">纵向阅读</IonToggle></IonItem>
+                    <IonItem Lines="none"><IonToggle Checked="@Library.RightToLeft" CheckedChanged="@Library.SetRightToLeft">从右到左翻页</IonToggle></IonItem>
                 </IonList>
                 break;
             case "permissions":
-                <div class="panel"><h2>本机数据</h2><p>本机保存昵称、阅读偏好、收藏、下载和阅读历史。</p>
-                    <IonButton Fill="outline" OnClick="@(() => _confirm = !_confirm)">清除当前模式的阅读历史</IonButton>
+                <IonList Class="settings-list"><IonItem><IonLabel>本机数据</IonLabel></IonItem></IonList>
+                <div class="panel permission-panel"><p>本机保存昵称、阅读偏好、收藏、下载和阅读历史，不会上传演示用户资料。</p>
+                    <IonButton Fill="outline" Expand="block" OnClick="@(() => _confirm = !_confirm)">清除当前模式的阅读历史</IonButton>
                     @if (_confirm)
                     {
-                        <IonButton OnClick="Clear">确认清除</IonButton>
-                        <IonButton Fill="clear" OnClick="@(() => _confirm = false)">取消</IonButton>
+                        <div class="confirm-actions"><IonButton OnClick="Clear">确认清除</IonButton><IonButton Fill="clear" OnClick="@(() => _confirm = false)">取消</IonButton></div>
                     }
                 </div>
                 break;
             case "privacy":
-                <div class="panel"><h2>隐私协议</h2><p>收藏、阅读记录和资料保存在本机。关闭演示模式后，应用会向公开漫画站发送目录、搜索和阅读请求，搜索词会随请求发送。</p></div>
+                <div class="agreement"><h2>隐私协议</h2><p>更新日期：2026-12-08</p><h3>我们如何处理信息</h3><p>收藏、阅读记录、下载状态和资料仅保存在本机。演示模式下的用户、书架与阅读数据均为内置模拟内容。</p><h3>在线请求</h3><p>关闭演示模式后，应用会向公开漫画站发送目录、搜索和阅读请求，搜索词会随请求发送。在线内容的可用性由内容提供方决定。</p><h3>你的选择</h3><p>你可以随时清除阅读历史、修改昵称，或切换回不发起网络请求的演示模式。</p></div>
                 break;
             case "terms":
-                <div class="panel"><h2>用户协议</h2><p>本应用用于展示 Miko 原生漫画阅读体验。第三方漫画、封面和品牌素材归各自权利人所有。在线内容的可用性由内容提供方决定。</p></div>
+                <div class="agreement"><h2>用户协议</h2><p>更新日期：2026-12-08</p><h3>演示用途</h3><p>本应用用于展示 Miko 原生漫画阅读体验。演示模式中的用户与使用记录不代表真实账号。</p><h3>第三方内容</h3><p>第三方漫画、封面和品牌素材归各自权利人所有。请遵守内容提供方的服务条款，并在适用范围内使用在线内容。</p><h3>本机数据</h3><p>卸载应用或清除应用数据可能删除收藏、下载和阅读记录，请自行留意。</p></div>
                 break;
             default:
-                <IonList>
-                    <IonItem Href="/settings/account" Detail="true"><IonLabel>个人资料</IonLabel></IonItem>
-                    <IonItem Href="/settings/reader" Detail="true"><IonLabel>阅读设置</IonLabel></IonItem>
-                    <IonItem><IonToggle Checked="@Library.Demo" CheckedChanged="@Library.SetDemo">演示模式</IonToggle></IonItem>
+                <IonList Class="settings-list">
+                    <IonItem Href="/settings/account" Detail="true" Lines="none"><Start><IonIcon Icon="@Ionicons.PersonOutline" /></Start><ChildContent><IonLabel>个人资料</IonLabel></ChildContent></IonItem>
                 </IonList>
-                <div class="notice">@(Library.Demo ? "使用离线漫画目录和试读章节" : "使用动漫屋公开目录和章节")</div>
-                <IonList>
-                    <IonItem Href="/settings/permissions" Detail="true"><IonLabel>权限与账号管理</IonLabel></IonItem>
-                    <IonItem Href="/settings/privacy" Detail="true"><IonLabel>隐私协议</IonLabel></IonItem>
-                    <IonItem Href="/settings/terms" Detail="true"><IonLabel>用户协议</IonLabel></IonItem>
+                <IonList Class="settings-list">
+                    <IonItem Href="/settings/reader" Detail="true" Lines="full"><Start><IonIcon Icon="@Ionicons.BookOutline" /></Start><ChildContent><IonLabel>阅读设置</IonLabel></ChildContent></IonItem>
+                    <IonItem Lines="full"><Start><IonIcon Icon="@Ionicons.GridOutline" /></Start><ChildContent><IonToggle Checked="@Library.Personalized" CheckedChanged="@Library.SetPersonalized">个性化内容推荐</IonToggle></ChildContent></IonItem>
+                    <IonItem Lines="full"><Start><IonIcon Icon="@Ionicons.PlayCircleOutline" /></Start><ChildContent><IonToggle Checked="@Library.Demo" CheckedChanged="@Library.SetDemo">演示模式</IonToggle></ChildContent></IonItem>
+                    <IonItem Href="/settings/permissions" Detail="true" Lines="full"><Start><IonIcon Icon="@Ionicons.LockClosedOutline" /></Start><ChildContent><IonLabel>权限与账号管理</IonLabel></ChildContent></IonItem>
+                    <IonItem Href="/settings/privacy" Detail="true" Lines="full"><Start><IonIcon Icon="@Ionicons.ShieldCheckmarkOutline" /></Start><ChildContent><IonLabel>隐私协议</IonLabel></ChildContent></IonItem>
+                    <IonItem Href="/settings/terms" Detail="true" Lines="full"><Start><IonIcon Icon="@Ionicons.DocumentTextOutline" /></Start><ChildContent><IonLabel>用户协议</IonLabel></ChildContent></IonItem>
+                    <IonItem Button="true" Detail="true" Lines="full" OnClick="ClearCache"><Start><IonIcon Icon="@Ionicons.TrashOutline" /></Start><ChildContent><IonLabel>清除缓存</IonLabel></ChildContent><End><IonNote>12.80 MB</IonNote></End></IonItem>
+                    <IonItem Button="true" Detail="true" Lines="none" OnClick="About"><Start><IonIcon Icon="@Ionicons.InformationCircleOutline" /></Start><ChildContent><IonLabel>关于我们</IonLabel></ChildContent></IonItem>
                 </IonList>
+                <div class="notice">@(Library.Demo ? "演示模式：离线目录、完整用户数据与三页试读" : "在线模式：使用动漫屋公开目录和章节")</div>
+                @if (_notice is not null) { <div class="notice setting-notice">@_notice</div> }
+                <IonList Class="settings-list"><IonItem Button="true" Detail="true" Lines="none" OnClick="CheckUpdate"><Start><IonIcon Icon="@Ionicons.RefreshOutline" /></Start><ChildContent><IonLabel>检查更新</IonLabel></ChildContent></IonItem></IonList>
+                <IonList Class="settings-list"><IonItem Button="true" Detail="true" Lines="none" OnClick="Logout"><Start><IonIcon Icon="@Ionicons.PowerOutline" /></Start><ChildContent><IonLabel>退出登录</IonLabel></ChildContent></IonItem></IonList>
+                <div class="version">Version 3.8.0.1 · Miko</div>
                 break;
         }
     </div></IonContent>
@@ -53,12 +75,17 @@
     [Parameter] public string? Screen { get; set; }
     private string _name = "";
     private bool _saved, _confirm;
+    private string? _notice;
     private string Title => Screen switch
     {
         "account" => "个人资料", "reader" => "阅读设置", "permissions" => "权限与账号管理",
         "privacy" => "隐私协议", "terms" => "用户协议", _ => "设置"
     };
-    protected override void OnParametersSet() { _name = Library.Name; _saved = _confirm = false; }
+    protected override void OnParametersSet() { _name = Library.Name; _saved = _confirm = false; _notice = null; }
     private void SaveName() { Library.SetName(_name); _saved = true; }
     private void Clear() { Library.ClearHistory(); _confirm = false; }
+    private void ClearCache() => _notice = "缓存已清除";
+    private void About() => _notice = "Manga · 基于 Miko.Ionic 的原生漫画阅读器";
+    private void CheckUpdate() => _notice = "当前已是最新版本";
+    private void Logout() => _notice = "演示账号保持登录，无需重新登录";
 }

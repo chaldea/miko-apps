@@ -1,17 +1,33 @@
 @page "/rewards"
 <IonPage>
-    <Header Title="福利中心" />
-    <IonContent><div class="wrap">
-        <div class="rewards-hero"><h2>福利中心</h2><div>每日签到</div>
-            <div class="points">@Library.Points <span>积分</span></div>
-            <IonButton Color="warning" Disabled="@Library.SignedInToday" OnClick="@Library.CheckIn">@(Library.SignedInToday ? "今日已签到" : "签到领 10 积分")</IonButton>
+    <IonContent><div class="rewards-page">
+        <div class="rewards-hero">
+            <div class="rewards-title">福利中心</div>
+            <CoverArt Class="rewards-mascot" Source="res://Assets/manhua-baiqingqingdeyishijiemaoxian.jpg" />
         </div>
-        <div class="section"><h2>今日必看</h2>
+        <div class="checkin-card">
+            <div class="checkin-main">
+                <div class="checkin-copy"><span>连续签到</span><strong>@Library.CheckInStreak</strong><span>天</span><span class="checkin-help">补签 ›</span></div>
+                <IonButton Class="checkin-button" Disabled="@Library.SignedInToday" OnClick="@Library.CheckIn">@(Library.SignedInToday ? "已签到" : "签到")</IonButton>
+            </div>
+            <div class="checkin-main checkin-secondary">
+                <div>今天签到获得 <span class="bean-reward">5</span> 个豆豆 <span class="question">?</span></div>
+                <IonToggle Checked="@Library.CheckInReminder" CheckedChanged="@Library.SetCheckInReminder">签到提醒</IonToggle>
+            </div>
+        </div>
+        <div class="reward-shortcuts">
+            @foreach (var item in Shortcuts)
+            {
+                <div class="reward-shortcut"><div class="reward-shortcut-icon"><IonIcon Icon="@item.Icon" /></div><span>@item.Title</span><span class="shortcut-dot"></span></div>
+            }
+        </div>
+        <div class="rewards-stories"><h2>今日必看</h2>
             @foreach (var comic in Stories)
             {
-                <div class="reward-story" @onclick="@(() => Nav.NavigateTo($"/comic/{comic.Id}"))">
-                    <CoverArt Class="feature-art" Source="@comic.Banner" />
-                    <div class="reward-caption"><div>@comic.Title</div><div class="tile-subtitle">@comic.Description</div></div>
+                <div class="reward-story" @key="comic.Id" @onclick="@(() => Nav.NavigateTo($"/comic/{comic.Id}"))">
+                    <CoverArt Class="reward-art" Source="@comic.Banner" />
+                    <div class="reward-caption"><div class="reward-title">@comic.Title</div><div class="reward-description">@comic.Description</div></div>
+                    <div class="reward-read">去阅读</div>
                 </div>
             }
         </div>
@@ -19,6 +35,9 @@
 </IonPage>
 
 @code {
+    private static readonly (string Title, string Icon)[] Shortcuts = [
+        ("今日礼物", Ionicons.Gift), ("豆豆商城", Ionicons.Cash),
+        ("邀请好友", Ionicons.Mail), ("漫画大富翁", Ionicons.Trophy)];
     private IEnumerable<Comic> Stories => Library.Catalog.Where(c => c.Banner.Length > 0)
         .OrderByDescending(c => c.Id == "manhua-shanhainizhan1").Take(5);
 }

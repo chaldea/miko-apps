@@ -2,7 +2,7 @@
 @page "/browse/{Section}"
 @inherits LoadPage
 <IonPage>
-    <Header Title="@Title" Back="@(Section is not null)" Find="true" />
+    <Header Title="@Title" Back="@(Section is not null)" Find="@(Section is null)" />
     @if (Rank || Section is null)
     {
         <div class="filters">
@@ -14,33 +14,49 @@
     }
     @if (Section is null)
     {
-        <div class="filters">
+        <div class="filters order-filters">
             @foreach (var order in Orders)
             {
                 <div class="@(order == _order ? "filter selected" : "filter")" @onclick="@(() => ChooseOrder(order))">@order</div>
             }
         </div>
     }
-    <IonContent><div class="wrap">
-        <Status Busy="@Busy" Error="@Error" Retry="Refresh" />
+    <IonContent>
         @if (Section == "vip")
         {
-            <div class="vip-banner"><h2>VIP 漫画专区</h2><div>精选作品</div></div>
-        }
-        @if (Rank)
-        {
-            @foreach (var (comic, index) in _comics.Select((comic, index) => (comic, index)))
-            {
-                <div @key="comic.Id" class="comic-row" @onclick="@(() => Nav.NavigateTo($"/comic/{comic.Id}"))">
-                    <CoverArt Class="row-cover" Source="@comic.Cover" />
-                    <div class="grow"><div class="tile-title">@comic.Title</div><div class="muted">@comic.Author</div><div class="muted">@comic.Latest</div></div>
-                    <div class="rank-number">@((index + 1).ToString("00"))</div>
+            <div class="vip-header">
+                <div class="vip-account"><CoverArt Class="vip-avatar" Source="@Library.Avatar" /><div>VIP @Library.VipLevel · 演示会员</div><IonButton Class="vip-open" OnClick="@(() => _vipNotice = "演示会员权益已生效")">续费会员</IonButton></div>
+                <div class="vip-benefits">
+                    @foreach (var benefit in Benefits)
+                    {
+                        <div><IonIcon Icon="@benefit.Icon" /><span>@benefit.Title</span></div>
+                    }
                 </div>
-            }
+            </div>
         }
-        else { <ComicTiles Items="@_comics" Columns="@(Section == "lists" ? 2 : 3)" /> }
-        @if (!Busy && Error is null && _comics.Length == 0) { <div class="notice">暂无漫画</div> }
-    </div></IonContent>
+        <div class="wrap browse-wrap">
+            <Status Busy="@Busy" Error="@Error" Retry="Refresh" />
+            @if (_vipNotice is not null) { <div class="notice">@_vipNotice</div> }
+            @if (Rank)
+            {
+                @foreach (var (comic, index) in _comics.Select((comic, index) => (comic, index)))
+                {
+                    <div @key="comic.Id" class="rank-row" @onclick="@(() => Nav.NavigateTo($"/comic/{comic.Id}"))">
+                        <CoverArt Class="rank-cover" Source="@comic.Cover" />
+                        <div class="grow rank-copy"><div class="rank-title">@comic.Title</div><div class="rank-description">@comic.Description</div><div class="rank-latest">更新至@(comic.Latest)</div></div>
+                        <div class="@(index < 3 ? $"rank-visual rank-{index + 1}" : "rank-visual")"><span>TOP</span><strong>@((index + 1).ToString("00"))</strong></div>
+                    </div>
+                }
+            }
+            else
+            {
+                @if (Section == "vip") { <h2 class="browse-heading">VIP全场特价优惠</h2> }
+                <ComicTiles Items="@_comics" Columns="@(Section == "lists" ? 2 : 3)" Landscape="@(Section == "lists")"
+                    ShowCategory="@(Section == "vip")" ShowNew="@(Section == "updates")" ShowUpdateDate="@(Section == "updates")" />
+            }
+            @if (!Busy && Error is null && _comics.Length == 0) { <div class="notice">暂无漫画</div> }
+        </div>
+    </IonContent>
 </IonPage>
 @code {
     [Parameter] public string? Section { get; set; }
@@ -48,14 +64,18 @@
     private static readonly string[] Categories = ["全部", "奇幻", "冒险", "恋爱", "搞笑", "校园", "热血"];
     private static readonly string[] CategoryPaths = ["/manhua-list/", "/manhua-qihuan/", "/manhua-maoxian/", "/manhua-aiqing/", "/manhua-gaoxiao/", "/manhua-xiaoyuan/", "/manhua-rexue/"];
     private static readonly string[] Orders = ["热门", "更新", "新作", "完结"];
+    private static readonly (string Title, string Icon)[] Benefits = [
+        ("每日领币", Ionicons.CashOutline), ("章节折扣", Ionicons.PricetagsOutline),
+        ("充值+20%", Ionicons.DiamondOutline), ("过滤广告", Ionicons.TvOutline)];
     private string _order = Orders[0];
     private string? _lastSection;
     private bool _initialized;
     private string _filter = "";
+    private string? _vipNotice;
     private Comic[] _comics = [];
     private bool Rank => Section == "rank";
     private string[] Filters => Rank ? Ranks : Categories;
-    private string Title => Section switch { "rank" => "本月排行榜", "updates" => "更新", "lists" => "精选书单", "vip" => "VIP", _ => "漫画分类" };
+    private string Title => Section switch { "rank" => "本月热门排行", "updates" => "更新", "lists" => "精品书单", "vip" => "VIP", _ => "漫画分类" };
     protected override Task OnParametersSetAsync()
     {
         if (_initialized && _lastSection == Section) return Task.CompletedTask;
@@ -66,7 +86,6 @@
         return Refresh();
     }
     private Task Choose(string filter) { _filter = filter; return Refresh(); }
-
     private Task ChooseOrder(string order) { _order = order; return Refresh(); }
     private Task Refresh()
     {
@@ -94,7 +113,7 @@
             {
                 if (Rank) comics = comics.Skip(index * 4).Concat(comics.Take(index * 4)).ToArray();
                 else if (Section is null && index > 0) comics = comics.Where(c => c.Category == filter).ToArray();
-                else if (Section == "lists") comics = comics.Skip(6).Take(12).ToArray();
+                else if (Section == "lists") comics = comics.Where(c => c.Banner.Length > 0).Skip(2).Take(12).ToArray();
                 else if (Section == "vip") comics = comics.Skip(12).Take(12).ToArray();
             }
             if (Section is null && Library.Demo)

@@ -1,54 +1,74 @@
 @page "/comic/{Id}"
 @inherits LoadPage
 <IonPage>
-    <Header Title="@(_detail?.Comic.Title ?? "漫画详情")" Back="true" />
-    <IonContent><div class="wrap detail-wrap">
+    <IonContent><div class="detail-page">
         <Status Busy="@Busy" Error="@Error" Retry="Refresh" />
         @if (_detail is { } detail)
         {
             var comic = detail.Comic;
             var progress = Library.History.FirstOrDefault(r => r.Comic.Id == comic.Id);
             var first = progress?.Chapter ?? detail.Chapters.FirstOrDefault();
-            <div class="detail-hero">
+            <div class="detail-top">
                 <div class="detail-haze"><CoverArt Class="hero-backdrop" Source="@comic.Cover" /></div><div class="detail-frost"></div>
-                <CoverArt Class="detail-cover" Source="@comic.Cover" />
-                <div class="grow detail-copy"><h2>@comic.Title</h2><div>@comic.Author</div><div class="detail-tag">@comic.Category</div></div>
+                <div class="detail-nav">
+                    <IonButton Fill="clear" OnClick="Back"><IconOnly><IonIcon Icon="@Ionicons.ChevronBack" /></IconOnly></IonButton>
+                    <div class="grow"></div>
+                    <IonIcon Icon="@Ionicons.ArrowUpOutline" />
+                    @if (detail.Chapters.Length > 0)
+                    {
+                        <IonButton Class="detail-download" Fill="clear" Disabled="@_downloading" OnClick="@(() => Download(comic, first!))"><IonIcon Icon="@Ionicons.ArrowDownOutline" />@(_downloading ? "下载中" : "下载")</IonButton>
+                    }
+                    <IonIcon Icon="@Ionicons.EllipsisHorizontal" />
+                </div>
+                <div class="detail-hero">
+                    <CoverArt Class="detail-cover" Source="@comic.Cover" />
+                    <div class="grow detail-copy"><h2>@comic.Title</h2><div class="detail-status">@(comic.Completed ? "已完结" : "连载中")</div><div>@comic.Author</div><div class="detail-tag">@comic.Category</div></div>
+                </div>
             </div>
-            <div class="actions">
-                <IonButton Fill="outline" OnClick="@(() => Library.ToggleFavorite(comic))">@(Library.Favorites.Any(c => c.Id == Id) ? "已收藏" : "＋ 收藏")</IonButton>
+            <div class="detail-actions">
+                <IonButton Class="favorite-action" Fill="clear" OnClick="@(() => Library.ToggleFavorite(comic))"><IonIcon Icon="@Ionicons.Star" />@(Library.Favorites.Any(c => c.Id == Id) ? "已收藏" : "收藏")</IonButton>
                 @if (first is not null)
                 {
-                    <IonButton Class="read-action" Href="@($"/read/{Id}/{first.Id}/{progress?.Index ?? 0}")">@(progress is null ? "开始阅读" : "继续阅读")</IonButton>
-                }
-                @if (detail.Chapters.Length > 0)
-                {
-                    <IonButton Fill="clear" Disabled="@_downloading" OnClick="@(() => Download(comic, first!))">@(_downloading ? "下载中" : "下载")</IonButton>
+                    <IonButton Class="read-action" Href="@($"/read/{Id}/{first.Id}/{progress?.Index ?? 0}")">@(progress is null ? "开始阅读" : $"续看{first.Title}")</IonButton>
                 }
             </div>
             @if (_downloadNote is not null) { <div class="notice">@_downloadNote</div> }
-            <div class="panel"><div class="summary">@comic.Description</div></div>
-            <div class="panel">
-                <div class="section-head"><h2>章节</h2>
-                    @if (detail.Chapters.Length > 1) { <IonButton OnClick="@(() => _reverse = !_reverse)" Fill="clear" Size="small">@(_reverse ? "倒序" : "正序")</IonButton> }
+            <div class="detail-content">
+                <div class="summary">@comic.Description</div>
+                <div class="panel chapter-panel">
+                    <div class="section-head"><h2>章节</h2><div class="chapter-latest">2026-12-08 更新至@(comic.Latest)</div></div>
+                    <div class="chapter-grid">
+                    @foreach (var chapter in (_reverse ? detail.Chapters.Reverse() : detail.Chapters).Take(_showAll ? int.MaxValue : 8))
+                    {
+                        <IonButton @key="chapter.Id" Fill="clear" Class="chapter-button" Href="@($"/read/{Id}/{chapter.Id}/0")">@chapter.Title</IonButton>
+                    }
+                    </div>
+                    @if (detail.Chapters.Length > 8)
+                    {
+                        <IonButton Class="more" Fill="clear" Expand="block" OnClick="@(() => _showAll = !_showAll)">@(_showAll ? "收起" : "全部")</IonButton>
+                    }
                 </div>
-                @if (detail.Chapters.Length == 0) { <div class="muted">暂无离线试读章节</div> }
-                <div class="chapter-grid">
-                @foreach (var chapter in (_reverse ? detail.Chapters.Reverse() : detail.Chapters).Take(_showAll ? int.MaxValue : 8))
-                {
-                    <IonButton @key="chapter.Id" Fill="clear" Class="chapter-button" Href="@($"/read/{Id}/{chapter.Id}/0")">@chapter.Title</IonButton>
-                }
+                <div class="panel uploader-panel"><h2>上传者</h2><div class="uploaders">
+                    @for (var index = 0; index < 6; index++) { <div class="uploader"><IonIcon Icon="@Ionicons.Person" /></div> }
+                </div></div>
+                <div class="section"><h2>同类作品推荐</h2><ComicTiles Items="@Library.Catalog.Where(c => c.Id != Id).Take(3)" /></div>
+                <div class="panel comments-panel"><h2>评论</h2><div class="comment-heading">最新评论</div>
+                    @foreach (var comment in Comments)
+                    {
+                        <div class="comment"><CoverArt Class="comment-avatar" Source="@comment.Avatar" /><div class="grow"><div class="comment-name">@comment.Name <span class="vip-level">VIP1</span></div><div class="comment-meta">@comment.Location · @comment.Time</div><p>@comment.Text</p></div><IonIcon Icon="@Ionicons.ThumbsUpOutline" /></div>
+                    }
+                    <div class="comment-input"><IonIcon Icon="@Ionicons.HappyOutline" />趁热跟大家聊聊这本漫画吧</div>
                 </div>
-                @if (detail.Chapters.Length > 8)
-                {
-                    <IonButton Class="more" Fill="clear" Expand="block" OnClick="@(() => _showAll = !_showAll)">@(_showAll ? "收起" : "全部")</IonButton>
-                }
             </div>
-            <div class="section"><h2>相关推荐</h2><ComicTiles Items="@Library.Catalog.Where(c => c.Id != Id).Take(3)" /></div>
         }
     </div></IonContent>
 </IonPage>
 @code {
     [Parameter] public string Id { get; set; } = "";
+    private static readonly (string Name, string Location, string Time, string Text, string Avatar)[] Comments = [
+        ("成成成成成", "河北省廊坊市", "2天前", "妹子可爱可爱", "res://Assets/manhua-yaoguaiyuwo.jpg"),
+        ("焚墨木", "山西省太原市", "5天前", "这一话的分镜真绝了吧", "res://Assets/manhua-bingzhichengbi.jpg"),
+        ("追漫小助手", "浙江省杭州市", "6天前", "终于等到更新，一口气看完啦！", "res://Assets/manhua-huaxunlinran.jpg")];
     private ComicDetail? _detail;
     private bool _reverse = true;
     private bool _showAll, _downloading;
@@ -56,6 +76,7 @@
     private readonly CancellationTokenSource _lifetime = new();
     protected override Task OnParametersSetAsync() { _detail = null; return Refresh(); }
     private Task Refresh() => Load(ct => Library.Detail(Id, ct), result => _detail = result);
+    private void Back() { if (!Nav.NavigateBack()) Nav.NavigateTo("/"); }
     private async Task Download(Comic comic, Chapter chapter)
     {
         _downloading = true;
