@@ -1,0 +1,19 @@
+@foreach (var row in Items.Chunk(Columns))
+{
+    <div class="tile-row">
+        @foreach (var comic in row)
+        {
+            <div @key="comic.Id" class="comic-tile" @onclick="@(() => Nav.NavigateTo($"/comic/{comic.Id}"))">
+                <CoverArt Source="@(Landscape && comic.Banner.Length > 0 ? comic.Banner : comic.Cover)" Class="@(Landscape ? "comic-cover landscape-cover" : "comic-cover")" />
+                <div class="tile-title">@comic.Title</div>
+                <div class="muted tile-subtitle">@(Landscape ? comic.Description : comic.Latest)</div>
+            </div>
+        }
+        @for (var empty = row.Length; empty < Columns; empty++) { <div class="comic-tile"></div> }
+    </div>
+}
+@code {
+    [Parameter] public IEnumerable<Comic> Items { get; set; } = [];
+    [Parameter] public bool Landscape { get; set; }
+    [Parameter] public int Columns { get; set; } = 3;
+}

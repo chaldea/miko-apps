@@ -1,0 +1,11 @@
+@namespace MikoApp.Manga
+<IonHeader><IonToolbar>
+    <Start>@if (Back) { <IonButtons><IonBackButton DefaultHref="/" Text="" /></IonButtons> }</Start>
+    <ChildContent><IonTitle>@Title</IonTitle></ChildContent>
+    <End>@if (Find) { <IonButtons><IonButton Href="/search"><IconOnly><IonIcon Icon="@Ionicons.SearchOutline" /></IconOnly></IonButton></IonButtons> } else if (Back) { <div class="header-spacer"></div> }</End>
+</IonToolbar></IonHeader>
+@code {
+    [Parameter] public string Title { get; set; } = "";
+    [Parameter] public bool Back { get; set; }
+    [Parameter] public bool Find { get; set; }
+}

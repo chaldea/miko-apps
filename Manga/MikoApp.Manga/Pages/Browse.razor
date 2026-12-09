@@ -1,0 +1,112 @@
+@page "/category"
+@page "/browse/{Section}"
+@inherits LoadPage
+<IonPage>
+    <Header Title="@Title" Back="@(Section is not null)" Find="true" />
+    @if (Rank || Section is null)
+    {
+        <div class="filters">
+            @foreach (var filter in Filters)
+            {
+                <div class="@(filter == _filter ? "filter selected" : "filter")" @onclick="@(() => Choose(filter))">@filter</div>
+            }
+        </div>
+    }
+    @if (Section is null)
+    {
+        <div class="filters">
+            @foreach (var order in Orders)
+            {
+                <div class="@(order == _order ? "filter selected" : "filter")" @onclick="@(() => ChooseOrder(order))">@order</div>
+            }
+        </div>
+    }
+    <IonContent><div class="wrap">
+        <Status Busy="@Busy" Error="@Error" Retry="Refresh" />
+        @if (Section == "vip")
+        {
+            <div class="vip-banner"><h2>VIP 漫画专区</h2><div>精选作品</div></div>
+        }
+        @if (Rank)
+        {
+            @foreach (var (comic, index) in _comics.Select((comic, index) => (comic, index)))
+            {
+                <div @key="comic.Id" class="comic-row" @onclick="@(() => Nav.NavigateTo($"/comic/{comic.Id}"))">
+                    <CoverArt Class="row-cover" Source="@comic.Cover" />
+                    <div class="grow"><div class="tile-title">@comic.Title</div><div class="muted">@comic.Author</div><div class="muted">@comic.Latest</div></div>
+                    <div class="rank-number">@((index + 1).ToString("00"))</div>
+                </div>
+            }
+        }
+        else { <ComicTiles Items="@_comics" Columns="@(Section == "lists" ? 2 : 3)" /> }
+        @if (!Busy && Error is null && _comics.Length == 0) { <div class="notice">暂无漫画</div> }
+    </div></IonContent>
+</IonPage>
+@code {
+    [Parameter] public string? Section { get; set; }
+    private static readonly string[] Ranks = ["人气榜", "新番榜", "收藏榜", "吐槽榜"];
+    private static readonly string[] Categories = ["全部", "奇幻", "冒险", "恋爱", "搞笑", "校园", "热血"];
+    private static readonly string[] CategoryPaths = ["/manhua-list/", "/manhua-qihuan/", "/manhua-maoxian/", "/manhua-aiqing/", "/manhua-gaoxiao/", "/manhua-xiaoyuan/", "/manhua-rexue/"];
+    private static readonly string[] Orders = ["热门", "更新", "新作", "完结"];
+    private string _order = Orders[0];
+    private string? _lastSection;
+    private bool _initialized;
+    private string _filter = "";
+    private Comic[] _comics = [];
+    private bool Rank => Section == "rank";
+    private string[] Filters => Rank ? Ranks : Categories;
+    private string Title => Section switch { "rank" => "本月排行榜", "updates" => "更新", "lists" => "精选书单", "vip" => "VIP", _ => "漫画分类" };
+    protected override Task OnParametersSetAsync()
+    {
+        if (_initialized && _lastSection == Section) return Task.CompletedTask;
+        _initialized = true;
+        _lastSection = Section;
+        _filter = Filters[0];
+        _order = Orders[0];
+        return Refresh();
+    }
+    private Task Choose(string filter) { _filter = filter; return Refresh(); }
+
+    private Task ChooseOrder(string order) { _order = order; return Refresh(); }
+    private Task Refresh()
+    {
+        var filter = _filter;
+        var index = Math.Max(0, Array.IndexOf(Filters, filter));
+        var path = Section switch
+        {
+            "rank" => $"/manhua-rank/?t={new[] { 3, 7, 1, 2 }[index]}",
+            "updates" => "/manhua-new/",
+            null => CategoryPaths[index],
+            _ => "/"
+        };
+        var order = _order;
+        if (Section is null)
+            path = order switch
+            {
+                "更新" when index == 0 => "/manhua-new/",
+                "新作" when index == 0 => "/manhua-rank/?t=7",
+                "完结" => path.TrimEnd('/') + "-st2/",
+                _ => path
+            };
+        return Load(ct => Library.Browse(path, ct), comics =>
+        {
+            if (Library.Demo)
+            {
+                if (Rank) comics = comics.Skip(index * 4).Concat(comics.Take(index * 4)).ToArray();
+                else if (Section is null && index > 0) comics = comics.Where(c => c.Category == filter).ToArray();
+                else if (Section == "lists") comics = comics.Skip(6).Take(12).ToArray();
+                else if (Section == "vip") comics = comics.Skip(12).Take(12).ToArray();
+            }
+            if (Section is null && Library.Demo)
+                comics = order switch
+                {
+                    "更新" => comics.Where(c => c.Latest.Length > 0).ToArray(),
+                    "新作" => comics.Reverse().ToArray(),
+                    "完结" => comics.Where(c => c.Completed).ToArray(),
+                    "热门" when index == 0 => Library.CategorySpotlight.Concat(comics).DistinctBy(c => c.Id).ToArray(),
+                    _ => comics
+                };
+            _comics = comics;
+        });
+    }
+}

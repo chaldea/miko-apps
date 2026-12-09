@@ -1,0 +1,37 @@
+@using Miko.Graphics
+@using Miko.Platform.Resources
+@inject IImageLoader Images
+
+<canvas class="@Class" @ref="Canvas" />
+
+@code {
+    [Parameter] public string Source { get; set; } = "";
+    [Parameter] public string Class { get; set; } = "";
+    [Parameter] public bool Contain { get; set; }
+    private string? _source;
+    private Image? _image;
+    private CanvasElement Canvas { set => value.Paint = Paint; }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        var source = Source;
+        if (_source == source) return;
+        _source = source;
+        _image = null;
+        if (source.Length == 0) return;
+        var image = await Images.LoadAsync(source);
+        if (_source == source) _image = image;
+    }
+
+    private void Paint(IDrawingContext context, RectF box)
+    {
+        if (_image is not { } image || box.Width <= 0 || box.Height <= 0) return;
+        var xScale = box.Width / image.Width;
+        var yScale = box.Height / image.Height;
+        var scale = Contain ? Math.Min(xScale, yScale) : Math.Max(xScale, yScale);
+        var width = image.Width * scale;
+        var height = image.Height * scale;
+        context.DrawImage(image, new RectF(box.X + (box.Width - width) / 2,
+            box.Y + (box.Height - height) / 2, width, height));
+    }
+}

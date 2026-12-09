@@ -1,0 +1,38 @@
+@page "/search"
+@inherits LoadPage
+<IonPage>
+    <div class="search-head">
+        <div class="grow"><IonSearchbar Placeholder="搜索关键字" @bind-Value="_query" OnInput="SearchInput" Debounce="350" /></div>
+        <IonButton Fill="clear" OnClick="Cancel">取消</IonButton>
+    </div>
+    <IonContent><div class="wrap">
+        @if (!_searched)
+        {
+            <div class="muted">大家都在搜</div>
+            <div class="search-terms">
+                @foreach (var comic in Library.Catalog.Skip(1).Take(8))
+                {
+                    <div class="search-term" @onclick="@(() => Pick(comic.Title))">@comic.Title</div>
+                }
+            </div>
+        }
+        <Status Busy="@Busy" Error="@Error" Retry="Submit" />
+        <ComicTiles Items="@_results" />
+        @if (_searched && !Busy && Error is null && _results.Length == 0) { <div class="notice">没有找到相关漫画</div> }
+    </div></IonContent>
+</IonPage>
+@code {
+    private string _query = "";
+    private bool _searched;
+    private Comic[] _results = [];
+    private Task Pick(string title) { _query = title; return Submit(); }
+    private Task SearchInput(string? input) { _query = input ?? ""; return Submit(); }
+    private void Cancel() { if (!Nav.NavigateBack()) Nav.NavigateTo("/"); }
+    private Task Submit()
+    {
+        var query = _query.Trim();
+        _searched = query.Length > 0;
+        _results = [];
+        return Load(ct => _searched ? Library.Search(query, ct) : Task.FromResult(Array.Empty<Comic>()), result => _results = result);
+    }
+}

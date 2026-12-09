@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0-ohos</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <OpenHarmonySurface>true</OpenHarmonySurface>
+    <OpenHarmonyBundleName>com.miko.mikoappmanga</OpenHarmonyBundleName>
+    <StartupType>HarmonyOS</StartupType>
+  </PropertyGroup>
+  <Import Project="../../Startup.props" />
+
+  <ItemGroup>
+    <ProjectReference Include="../MikoApp.Manga/MikoApp.Manga.csproj" />
+  </ItemGroup>
+</Project>

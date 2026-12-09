@@ -1,0 +1,7 @@
+{
+  "string": [
+    { "name": "module_desc", "value": "Manga on HarmonyOS" },
+    { "name": "EntryAbility_desc", "value": "Manga" },
+    { "name": "EntryAbility_label", "value": "Manga" }
+  ]
+}

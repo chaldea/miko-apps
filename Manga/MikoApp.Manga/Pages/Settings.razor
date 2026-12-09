@@ -1,0 +1,64 @@
+@page "/settings"
+@page "/settings/{Screen}"
+<IonPage>
+    <Header Title="@Title" Back="true" />
+    <IonContent><div class="wrap">
+        @switch (Screen)
+        {
+            case "account":
+                <IonList><IonItem><IonInput Label="昵称" @bind-Value="_name" /></IonItem></IonList>
+                <IonButton OnClick="SaveName">保存</IonButton>
+                @if (_saved) { <div class="notice">昵称已保存</div> }
+                break;
+            case "reader":
+                <IonList>
+                    <IonItem><IonToggle Checked="@Library.Vertical" CheckedChanged="@Library.SetVertical">纵向阅读</IonToggle></IonItem>
+                    <IonItem><IonToggle Checked="@Library.RightToLeft" CheckedChanged="@Library.SetRightToLeft">从右到左翻页</IonToggle></IonItem>
+                    <IonItem><IonToggle Checked="@Library.Dark" CheckedChanged="@Library.SetDark">深色阅读背景</IonToggle></IonItem>
+                </IonList>
+                break;
+            case "permissions":
+                <div class="panel"><h2>本机数据</h2><p>本机保存昵称、阅读偏好、收藏、下载和阅读历史。</p>
+                    <IonButton Fill="outline" OnClick="@(() => _confirm = !_confirm)">清除当前模式的阅读历史</IonButton>
+                    @if (_confirm)
+                    {
+                        <IonButton OnClick="Clear">确认清除</IonButton>
+                        <IonButton Fill="clear" OnClick="@(() => _confirm = false)">取消</IonButton>
+                    }
+                </div>
+                break;
+            case "privacy":
+                <div class="panel"><h2>隐私协议</h2><p>收藏、阅读记录和资料保存在本机。关闭演示模式后，应用会向公开漫画站发送目录、搜索和阅读请求，搜索词会随请求发送。</p></div>
+                break;
+            case "terms":
+                <div class="panel"><h2>用户协议</h2><p>本应用用于展示 Miko 原生漫画阅读体验。第三方漫画、封面和品牌素材归各自权利人所有。在线内容的可用性由内容提供方决定。</p></div>
+                break;
+            default:
+                <IonList>
+                    <IonItem Href="/settings/account" Detail="true"><IonLabel>个人资料</IonLabel></IonItem>
+                    <IonItem Href="/settings/reader" Detail="true"><IonLabel>阅读设置</IonLabel></IonItem>
+                    <IonItem><IonToggle Checked="@Library.Demo" CheckedChanged="@Library.SetDemo">演示模式</IonToggle></IonItem>
+                </IonList>
+                <div class="notice">@(Library.Demo ? "使用离线漫画目录和试读章节" : "使用动漫屋公开目录和章节")</div>
+                <IonList>
+                    <IonItem Href="/settings/permissions" Detail="true"><IonLabel>权限与账号管理</IonLabel></IonItem>
+                    <IonItem Href="/settings/privacy" Detail="true"><IonLabel>隐私协议</IonLabel></IonItem>
+                    <IonItem Href="/settings/terms" Detail="true"><IonLabel>用户协议</IonLabel></IonItem>
+                </IonList>
+                break;
+        }
+    </div></IonContent>
+</IonPage>
+@code {
+    [Parameter] public string? Screen { get; set; }
+    private string _name = "";
+    private bool _saved, _confirm;
+    private string Title => Screen switch
+    {
+        "account" => "个人资料", "reader" => "阅读设置", "permissions" => "权限与账号管理",
+        "privacy" => "隐私协议", "terms" => "用户协议", _ => "设置"
+    };
+    protected override void OnParametersSet() { _name = Library.Name; _saved = _confirm = false; }
+    private void SaveName() { Library.SetName(_name); _saved = true; }
+    private void Clear() { Library.ClearHistory(); _confirm = false; }
+}

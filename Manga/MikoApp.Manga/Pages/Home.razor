@@ -1,0 +1,71 @@
+@page "/"
+@inherits LoadPage
+<IonPage>
+    <IonHeader><IonToolbar Class="home-toolbar">
+        <ChildContent><div class="quick">
+            @foreach (var item in Shortcuts)
+            {
+                <div class="quick-link" @onclick="@(() => Nav.NavigateTo($"/browse/{item.Id}"))"><IonIcon Icon="@item.Icon" /> @item.Title</div>
+            }
+        </div></ChildContent>
+        <End><IonButtons><IonButton Href="/search"><IconOnly><IonIcon Icon="@Ionicons.SearchOutline" /></IconOnly></IonButton></IonButtons></End>
+    </IonToolbar></IonHeader>
+    <IonContent><div class="wrap home">
+        <Status Busy="@Busy" Error="@Error" Retry="Refresh" />
+        @if (_comics.Length > 0)
+        {
+            <div class="hero-shell">
+                <div class="hero-haze"><CoverArt Source="@HeroImage" Class="hero-backdrop" /></div>
+                <div class="hero-frost"></div>
+                <div class="hero" @onclick="@(() => Nav.NavigateTo($"/comic/{Hero.Id}"))">
+                    <CoverArt Source="@HeroImage" Class="hero-art" Contain="@(Hero.Banner.Length > 0)" />
+                    <div class="hero-label">@Hero.Title</div>
+                </div>
+                <div class="hero-pagination">
+                    @for (var i = 0; i < SlideCount; i++)
+                    {
+                        var slide = i;
+                        <div class="hero-selector" @onclick="@(() => _slide = slide)"><div class="@(slide == _slide ? "hero-dot current" : "hero-dot")"></div></div>
+                    }
+                </div>
+            </div>
+            <div class="section">
+                <h2>精品 · 那些惊艳的巨作~</h2>
+                <ComicTiles Items="@Featured" Columns="2" Landscape="true" />
+                <IonButton Class="more" Fill="clear" Expand="block" Href="/browse/lists">查看更多 ›</IonButton>
+            </div>
+            <div class="section">
+                <h2>为你推荐</h2>
+                <div class="feature-banner" @onclick="@(() => Nav.NavigateTo($"/comic/{Recommendation.Id}"))">
+                    <CoverArt Class="feature-art" Source="@(Recommendation.Banner.Length > 0 ? Recommendation.Banner : Recommendation.Cover)" />
+                    <div class="tile-title">@Recommendation.Title</div>
+                    <div class="muted tile-subtitle">@Recommendation.Description</div>
+                </div>
+                <ComicTiles Items="@_comics.Skip(5).Take(3)" />
+                <IonButton Class="more" Fill="clear" Expand="block" Href="/category">查看更多 ›</IonButton>
+            </div>
+            <div class="section"><h2>今日更新</h2><ComicTiles Items="@_comics.Skip(1).Take(6)" /><IonButton Class="more" Fill="clear" Expand="block" Href="/browse/updates">查看更多 ›</IonButton></div>
+            <div class="section"><h2>热门连载</h2><ComicTiles Items="@_comics.Skip(8).Take(6)" /><IonButton Class="more" Fill="clear" Expand="block" Href="/browse/rank">查看榜单 ›</IonButton></div>
+            <div class="section"><h2>追更书单</h2><ComicTiles Items="@_comics.Skip(14).Take(6)" /><IonButton Class="more" Fill="clear" Expand="block" Href="/browse/lists">查看更多 ›</IonButton></div>
+        }
+    </div></IonContent>
+</IonPage>
+@code {
+    private static readonly (string Id, string Title, string Icon)[] Shortcuts = [
+        ("rank", "榜单", Ionicons.TrophyOutline), ("updates", "更新", Ionicons.TimeOutline),
+        ("lists", "书单", Ionicons.AlbumsOutline), ("vip", "VIP", Ionicons.DiamondOutline)];
+    private Comic[] _comics = [];
+    private int _slide;
+    private int SlideCount => Math.Min(_comics.Length, 3);
+    private Comic Hero => _comics[_slide];
+    private string HeroImage => Hero.Banner.Length > 0 ? Hero.Banner : Hero.Cover;
+    private static readonly string[] FeaturedIds = [
+        "manhua-bailianchengshen2", "manhua-maixiangkelimasha",
+        "manhua-baiqingqingdeyishijiemaoxian", "manhua-wozhenmeixiangchongshenga1"];
+    private IEnumerable<Comic> Featured => Library.Demo
+        ? FeaturedIds.Select(id => _comics.FirstOrDefault(c => c.Id == id)).OfType<Comic>()
+        : _comics.Skip(1).Take(4);
+    private Comic Recommendation => _comics.FirstOrDefault(c => c.Id == "manhua-lingqi1") ?? _comics[^1];
+    protected override Task OnInitializedAsync() => Refresh();
+    private Task Refresh() => Load(ct => Library.Browse("/", ct), comics => { _comics = comics; _slide = 0; });
+}

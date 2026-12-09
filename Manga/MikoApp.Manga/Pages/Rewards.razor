@@ -1,0 +1,24 @@
+@page "/rewards"
+<IonPage>
+    <Header Title="福利中心" />
+    <IonContent><div class="wrap">
+        <div class="rewards-hero"><h2>福利中心</h2><div>每日签到</div>
+            <div class="points">@Library.Points <span>积分</span></div>
+            <IonButton Color="warning" Disabled="@Library.SignedInToday" OnClick="@Library.CheckIn">@(Library.SignedInToday ? "今日已签到" : "签到领 10 积分")</IonButton>
+        </div>
+        <div class="section"><h2>今日必看</h2>
+            @foreach (var comic in Stories)
+            {
+                <div class="reward-story" @onclick="@(() => Nav.NavigateTo($"/comic/{comic.Id}"))">
+                    <CoverArt Class="feature-art" Source="@comic.Banner" />
+                    <div class="reward-caption"><div>@comic.Title</div><div class="tile-subtitle">@comic.Description</div></div>
+                </div>
+            }
+        </div>
+    </div></IonContent>
+</IonPage>
+
+@code {
+    private IEnumerable<Comic> Stories => Library.Catalog.Where(c => c.Banner.Length > 0)
+        .OrderByDescending(c => c.Id == "manhua-shanhainizhan1").Take(5);
+}

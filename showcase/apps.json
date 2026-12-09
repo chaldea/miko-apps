@@ -67,6 +67,34 @@
         "project": "Novel/MikoApp.Novel.Verification",
         "files": ["01-discover.png", "03-reader.png"]
       }
+    },
+    {
+      "id": "manga",
+      "name": "Manga",
+      "category": "阅读",
+      "description": "发现漫画、收藏作品，从书架继续阅读。内置离线试读，支持全屏和纵向阅读。",
+      "tags": [
+        "漫画",
+        "离线阅读",
+        "Miko.Components"
+      ],
+      "platforms": [
+        "Desktop",
+        "Android",
+        "iOS",
+        "HarmonyOS"
+      ],
+      "sourcePath": "Manga",
+      "cover": {
+        "background": "#f2eaff",
+        "accent": "#8247f5",
+        "eyebrow": "READING / 04",
+        "tagline": "Find a comic.\nKeep reading.",
+        "screenshots": [
+          "assets/screenshots/manga/home.png",
+          "assets/screenshots/manga/reader.png"
+        ]
+      }
     }
   ]
 }

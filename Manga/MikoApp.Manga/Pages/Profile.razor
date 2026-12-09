@@ -1,0 +1,22 @@
+@page "/profile"
+<IonPage>
+    <IonContent>
+        <div class="profile-banner">
+            <div class="hero-haze"><CoverArt Class="hero-backdrop" Source="res://Assets/profile-background.png" /></div>
+            <IonButton Class="profile-edit" Fill="clear" Href="/settings/account"><IconOnly><IonIcon Icon="@Ionicons.CreateOutline" /></IconOnly></IonButton>
+            <div class="profile-identity"><img src="res://Assets/icon.png" class="avatar" />
+            <h2>@(Library.Name.Length == 0 ? "漫画读者" : Library.Name)</h2>
+            <div class="profile-mode">@(Library.Demo ? "演示模式" : "在线模式")</div></div>
+        </div>
+        <div class="wrap profile-content"><div class="actions">
+            <IonButton Fill="clear" Href="/shelf">我的书架</IonButton>
+            <IonButton Fill="clear" Href="/rewards">我的积分</IonButton>
+            <IonButton Fill="clear" Href="/browse/vip">VIP 专区</IonButton>
+        </div>
+        <IonList>
+            <IonItem Href="/settings" Detail="true"><IonLabel>设置</IonLabel></IonItem>
+            <IonItem Href="/settings/account" Detail="true"><IonLabel>个人资料</IonLabel></IonItem>
+            <IonItem Href="/settings/reader" Detail="true"><IonLabel>阅读设置</IonLabel></IonItem>
+        </IonList>
+    </div></IonContent>
+</IonPage>
